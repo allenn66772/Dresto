@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { Restaurant } from "./restaurant.types";
-import { addRestaurantAPI, getRestaurents, type CreateRestaurantPayload, } from "./restaurant.api";
+import {  addRestaurents, getRestaurents, type CreateRestaurantInput, } from "./restaurant.api";
 
 
 interface RestaurantState {
@@ -10,7 +10,7 @@ interface RestaurantState {
     error: string | null
 
     fetchRestaurants: () => Promise<void>;
-    addRestaurant: (payload: CreateRestaurantPayload) => Promise<Restaurant>;
+    addRestaurant: (payload: CreateRestaurantInput) => Promise<Restaurant>;
     setSelectedRestaurant: (restaurant: Restaurant | null) => void;
     clearRestaurants: () => void;
 }
@@ -40,22 +40,22 @@ export const useRestaurantStore = create<RestaurantState>((set) => ({
             })
         }
     },
-    addRestaurant:async(payload)=>{
-        set({loading:true,error:null});
+    addRestaurant: async (input) => {
+        set({ loading: true, error: null });
         try {
-            const created =await addRestaurantAPI(payload)
-            set((state)=>({
-                restaurants:[...state.restaurants,created],
-                loading:false
+            const created = await addRestaurents(input);
+            set((state) => ({
+                restaurants: [...state.restaurants, created],
+                loading: false,
             }));
-            return created
-            
-        } catch (error) {
-            const message=error instanceof Error ? error.message: "Failed to add restaurent"
-            set({loading:false,error:message})
-            throw error instanceof Error ? error : new Error(message)
+            return created;
+        } catch (error: any) {
+            const message =
+                error?.response?.data?.message ||
+                (error instanceof Error ? error.message : "Failed to add restaurant");
+            set({ loading: false, error: message });
+            throw error;
         }
-
     },
     setSelectedRestaurant: (restaurant) => {
         set({ selectedRestaurant: restaurant });

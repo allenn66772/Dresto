@@ -1,109 +1,157 @@
-import { useEffect, useState, type FormEvent } from "react";
-
-export type Review = { id: number; name: string; rating: number; text: string; date: string };
-
-const display = "font-[family-name:Fraunces,Georgia,serif]";
-const btnSolid =
-    "inline-block rounded-full border-2 border-[#2B1D17] bg-[#2B1D17] px-5 py-2.5 text-center text-[.95rem] font-semibold text-[#FAF6F0] no-underline transition duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#C48A5A] dark:border-[#C48A5A] dark:bg-[#C48A5A] dark:text-[#2B1D17]";
-const card = "rounded-3xl border border-[#2B1D17]/15 bg-[#FAF6F0] dark:border-[#FAF6F0]/20 dark:bg-[#35241C]";
-const muted = "text-[#6B4A3A] dark:text-[#E7D6C1]";
-
-export function Stars({ value, size = "text-base" }: { value: number; size?: string }) {
+export default function Reviews() {
     return (
-        <span className={`${size} tracking-tight text-[#C48A5A]`} role="img" aria-label={`${value} out of 5 stars`}>
-            {"★".repeat(Math.round(value))}
-            <span className="text-[#2B1D17]/20 dark:text-[#FAF6F0]/25">{"★".repeat(5 - Math.round(value))}</span>
-        </span>
-    );
-}
-
-export default function Reviews({ initial }: { initial: Review[] }) {
-    const [reviews, setReviews] = useState(initial);
-    const [name, setName] = useState("");
-    const [rating, setRating] = useState(5);
-    const [text, setText] = useState("");
-
-    // Keeps the list in sync when reviews arrive later from your API
-    useEffect(() => setReviews(initial), [initial]);
-
-    const avg = reviews.reduce((s, r) => s + r.rating, 0) / (reviews.length || 1);
-    const counts = [5, 4, 3, 2, 1].map((n) => ({ n, c: reviews.filter((r) => r.rating === n).length }));
-
-    const submit = (e: FormEvent) => {
-        e.preventDefault();
-        if (!name.trim() || !text.trim()) return;
-        // Replace with: await fetch("/api/reviews", { method: "POST", ... })
-        setReviews([{ id: Date.now(), name: name.trim(), rating, text: text.trim(), date: "Just now" }, ...reviews]);
-        setName("");
-        setText("");
-        setRating(5);
-    };
-
-    const field =
-        "w-full rounded-xl border border-[#2B1D17]/20 bg-transparent px-4 py-2.5 outline-none focus:border-[#C48A5A] focus:ring-2 focus:ring-[#C48A5A]/40 dark:border-[#FAF6F0]/25";
-
-    return (
-        <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
-            <div className="grid content-start gap-6">
-                <div className={`${card} p-6`}>
+        <div className="grid gap-6 p-5 text-slate-900 sm:p-7 lg:grid-cols-[.82fr_1.18fr]">
+            {/* LEFT COLUMN */}
+            <div className="grid content-start gap-6 lg:sticky lg:top-6">
+                {/* Rating summary */}
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
                     <div className="flex items-end gap-4">
-                        <span className={`${display} text-6xl font-bold leading-none`}>{avg.toFixed(1)}</span>
+                        <span className="font-[family-name:Fraunces,Georgia,serif] text-5xl font-bold leading-none text-slate-900">
+                            4.6
+                        </span>
                         <div>
-                            <Stars value={avg} size="text-xl" />
-                            <p className={`text-sm ${muted}`}>{reviews.length} reviews</p>
+                            <span
+                                className="text-lg tracking-tight text-amber-500"
+                                role="img"
+                                aria-label="4.6 out of 5 stars"
+                            >
+                                ★★★★★
+                            </span>
+                            <p className="mt-0.5 text-sm text-slate-500">128 reviews</p>
                         </div>
                     </div>
-                    <ul className="mt-5 grid gap-2">
-                        {counts.map(({ n, c }) => (
-                            <li key={n} className="flex items-center gap-3 text-sm">
-                                <span className="w-3">{n}</span>
-                                <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#E7D6C1] dark:bg-[#6B4A3A]">
-                                    <span className="block h-full rounded-full bg-[#C48A5A] transition-all duration-700" style={{ width: `${(c / (reviews.length || 1)) * 100}%` }} />
-                                </span>
-                                <span className={`w-5 text-right ${muted}`}>{c}</span>
-                            </li>
-                        ))}
+
+                    <ul className="mt-5 grid gap-2.5">
+                        <li className="flex items-center gap-3 text-sm">
+                            <span className="w-3 font-medium text-slate-700">5</span>
+                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                                <span className="block h-full w-[72%] rounded-full bg-amber-500" />
+                            </span>
+                            <span className="w-6 text-right text-slate-500">92</span>
+                        </li>
+                        <li className="flex items-center gap-3 text-sm">
+                            <span className="w-3 font-medium text-slate-700">4</span>
+                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                                <span className="block h-full w-[18%] rounded-full bg-amber-500" />
+                            </span>
+                            <span className="w-6 text-right text-slate-500">23</span>
+                        </li>
+                        <li className="flex items-center gap-3 text-sm">
+                            <span className="w-3 font-medium text-slate-700">3</span>
+                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                                <span className="block h-full w-[6%] rounded-full bg-amber-500" />
+                            </span>
+                            <span className="w-6 text-right text-slate-500">8</span>
+                        </li>
+                        <li className="flex items-center gap-3 text-sm">
+                            <span className="w-3 font-medium text-slate-700">2</span>
+                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                                <span className="block h-full w-[3%] rounded-full bg-amber-500" />
+                            </span>
+                            <span className="w-6 text-right text-slate-500">4</span>
+                        </li>
+                        <li className="flex items-center gap-3 text-sm">
+                            <span className="w-3 font-medium text-slate-700">1</span>
+                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                                <span className="block h-full w-[1%] rounded-full bg-amber-500" />
+                            </span>
+                            <span className="w-6 text-right text-slate-500">1</span>
+                        </li>
                     </ul>
                 </div>
-
-                <form onSubmit={submit} className={`${card} grid gap-3 p-6`}>
-                    <h3 className={`${display} text-xl font-bold`}>Write a review</h3>
-                    <input className={field} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
-                    <div className="flex items-center gap-1" role="radiogroup" aria-label="Your rating">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                            <button
-                                key={n}
-                                type="button"
-                                role="radio"
-                                aria-checked={rating === n}
-                                aria-label={`${n} star${n > 1 ? "s" : ""}`}
-                                onClick={() => setRating(n)}
-                                className={`text-2xl transition hover:scale-110 ${n <= rating ? "text-[#C48A5A]" : "text-[#2B1D17]/20 dark:text-[#FAF6F0]/25"}`}
-                            >
-                                ★
-                            </button>
-                        ))}
-                    </div>
-                    <textarea className={`${field} min-h-24 resize-y`} placeholder="How was your meal?" value={text} onChange={(e) => setText(e.target.value)} />
-                    <button className={btnSolid} type="submit">Post review</button>
-                </form>
             </div>
 
+            {/* RIGHT COLUMN: review list */}
             <ul className="grid content-start gap-4">
-                {reviews.length === 0 && <li className={muted}>No reviews yet. Be the first to write one.</li>}
-                {reviews.map((r) => (
-                    <li key={r.id} className={`${card} p-6`}>
-                        <div className="flex items-center gap-3">
-                            <span className="grid size-10 place-items-center rounded-full bg-[#C48A5A] font-bold text-[#2B1D17]">{r.name[0]?.toUpperCase()}</span>
-                            <div className="flex-1">
-                                <p className="font-semibold leading-tight">{r.name}</p>
-                                <p className={`text-sm ${muted}`}>{r.date}</p>
-                            </div>
-                            <Stars value={r.rating} />
+                <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
+                    <div className="flex items-center gap-3">
+                        <span className="grid size-10 place-items-center rounded-full bg-emerald-50 font-semibold text-emerald-700">
+                            A
+                        </span>
+                        <div className="flex-1">
+                            <p className="font-semibold leading-tight text-slate-900">Aisha Rahman</p>
+                            <p className="mt-0.5 text-xs text-slate-500">2 days ago</p>
                         </div>
-                        <p className="mt-3">{r.text}</p>
-                    </li>
-                ))}
+                        <span
+                            className="text-sm tracking-tight text-amber-500"
+                            role="img"
+                            aria-label="5 out of 5 stars"
+                        >
+                            ★★★★★
+                        </span>
+                    </div>
+                    <p className="mt-3.5 text-sm leading-relaxed text-slate-700">
+                        The biryani was fragrant and perfectly spiced, and the staff made us feel like family. We will
+                        definitely be back for the weekend special.
+                    </p>
+                </li>
+
+                <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
+                    <div className="flex items-center gap-3">
+                        <span className="grid size-10 place-items-center rounded-full bg-emerald-50 font-semibold text-emerald-700">
+                            R
+                        </span>
+                        <div className="flex-1">
+                            <p className="font-semibold leading-tight text-slate-900">Rahul Menon</p>
+                            <p className="mt-0.5 text-xs text-slate-500">1 week ago</p>
+                        </div>
+                        <span
+                            className="text-sm tracking-tight text-amber-500"
+                            role="img"
+                            aria-label="4 out of 5 stars"
+                        >
+                            ★★★★<span className="text-slate-200">★</span>
+                        </span>
+                    </div>
+                    <p className="mt-3.5 text-sm leading-relaxed text-slate-700">
+                        Great food and a warm atmosphere. Service was a little slow at peak hour, but the dessert made
+                        up for the wait.
+                    </p>
+                </li>
+
+                <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
+                    <div className="flex items-center gap-3">
+                        <span className="grid size-10 place-items-center rounded-full bg-emerald-50 font-semibold text-emerald-700">
+                            S
+                        </span>
+                        <div className="flex-1">
+                            <p className="font-semibold leading-tight text-slate-900">Sneha Nair</p>
+                            <p className="mt-0.5 text-xs text-slate-500">3 weeks ago</p>
+                        </div>
+                        <span
+                            className="text-sm tracking-tight text-amber-500"
+                            role="img"
+                            aria-label="5 out of 5 stars"
+                        >
+                            ★★★★★
+                        </span>
+                    </div>
+                    <p className="mt-3.5 text-sm leading-relaxed text-slate-700">
+                        Fresh ingredients, generous portions and beautiful plating. The seafood platter is a must-try.
+                    </p>
+                </li>
+
+                <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
+                    <div className="flex items-center gap-3">
+                        <span className="grid size-10 place-items-center rounded-full bg-emerald-50 font-semibold text-emerald-700">
+                            J
+                        </span>
+                        <div className="flex-1">
+                            <p className="font-semibold leading-tight text-slate-900">Joseph Mathew</p>
+                            <p className="mt-0.5 text-xs text-slate-500">1 month ago</p>
+                        </div>
+                        <span
+                            className="text-sm tracking-tight text-amber-500"
+                            role="img"
+                            aria-label="3 out of 5 stars"
+                        >
+                            ★★★<span className="text-slate-200">★★</span>
+                        </span>
+                    </div>
+                    <p className="mt-3.5 text-sm leading-relaxed text-slate-700">
+                        Tasty food overall, though the place got quite noisy. A good option for a casual family dinner.
+                    </p>
+                </li>
             </ul>
         </div>
     );

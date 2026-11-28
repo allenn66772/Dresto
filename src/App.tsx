@@ -10,6 +10,11 @@ import HotelOwnerAuthCard from './logins/HotelOwnerAuthCard'
 import ProtectedRoute from './ProtectedRoute'
 import Selectplan from './hotelcomponents/Selectplan'
 import Hotellayout from './layout/Hotellayout'
+import Reviews from './hotelcomponents/Reviews'
+import Menu from './hotelcomponents/Menu'
+import Complaints from './hotelcomponents/Complaints'
+import Listbranches from './hotelcomponents/Listbranches'
+import OverView from './features/restuarant/OverView'
 // import AuthCard from './app/AuthCard'
 
 function App() {
@@ -17,23 +22,28 @@ function App() {
     <>
       {/* <LandingPage/> */}
       <Routes>
-        
+
         <Route path="/register" element={<AuthCard />} />
         <Route path='/owner/login' element={<HotelOwnerAuthCard />} />
         <Route path='/owner/register' element={<HotelOwnerAuthCard />} />
         <Route path='/login' element={<AuthCard />} />
         <Route element={<ProtectedRoute allowedRoles={["owner"]} />}>
-          
+
         </Route>
-       
+
         <Route path='/create-profile' element={<AddProfile />} />
-       
+
 
         <Route element={<Hotellayout><Outlet /></Hotellayout>}>
-         <Route path='/select-plan' element={<Selectplan/>}/>
+          <Route path='/select-plan' element={<Selectplan />} />
           {/* <Route path='/restaurent-profile' element={<RestaurantProfile />} /> */}
           <Route path='/' element={<LandingPage />} />
           <Route path="/owner/dashboard" element={<Dashboard />} />
+          <Route path='/reviews' element={<Reviews />} />
+          <Route path='/menu' element={<Menu />} />
+          <Route path='/complaints' element={<Complaints />} />
+          <Route path='/list/branches' element={<Listbranches/>}/>
+          <Route path='/overview' element={<OverView/>}/>
         </Route>
 
       </Routes>

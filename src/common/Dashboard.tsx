@@ -634,28 +634,7 @@ export default function Dashboard() {
             ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
             : '0.0';
 
-    const sidebarNav = [
-        { id: 'overview', label: 'Overview & Brand', icon: LayoutDashboard },
-        {
-            id: 'complaints',
-            label: 'Guest Complaints',
-            icon: MessageSquareWarning,
-            badge: openComplaintsCount > 0 ? openComplaintsCount : null,
-        },
-        {
-            id: 'menu',
-            label: 'Menu & Uploads',
-            icon: Utensils,
-            badge: menuItems.length,
-        },
-        {
-            id: 'photos',
-            label: 'Property Gallery',
-            icon: ImagePlus,
-            badge: galleryPhotos.length,
-        },
-        { id: 'reviews', label: 'Guest Reviews', icon: Star },
-    ];
+
 
     return (
         <>
@@ -695,173 +674,7 @@ export default function Dashboard() {
                     <Menu className="w-5 h-5" />
                 </button>
 
-                {/* Left Workspace Sidebar */}
-                <aside
-                    className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-slate-950 text-white flex flex-col transition-transform duration-200 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-                        }`}
-                >
-                    <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
-                        <div className="flex items-center gap-2.5">
-                            <div
-                                className={`w-8 h-8 rounded-xl ${theme.bgClass} text-white font-bold flex items-center justify-center shadow-sm`}
-                            >
-                                D
-                            </div>
-                            <div>
-                                <span className="text-white font-bold text-base tracking-tight block leading-none">
-                                    Dresto
-                                </span>
-                                <span className="text-[10px] text-slate-400 uppercase tracking-wider">
-                                    Owner Suite
-                                </span>
-                            </div>
-                        </div>
 
-                        <div className="flex items-center gap-1.5">
-                            <div className="relative" ref={notifRef}>
-                                <button
-                                    type="button"
-                                    onClick={() => setNotifOpen((prev) => !prev)}
-                                    aria-label="Notifications"
-                                    className="relative p-2 rounded-xl border border-slate-800 text-slate-300 hover:bg-slate-900 transition cursor-pointer"
-                                >
-                                    <Bell className="w-4 h-4" />
-                                    {unreadCount > 0 && (
-                                        <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
-                                            {unreadCount}
-                                        </span>
-                                    )}
-                                </button>
-
-                                {notifOpen && (
-                                    <div className="absolute left-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-40 text-slate-900">
-                                        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                                            <span className="text-xs font-bold text-slate-900">
-                                                Notifications
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setNotifications((prev) =>
-                                                        prev.map((n) => ({ ...n, unread: false }))
-                                                    )
-                                                }
-                                                className={`text-[11px] font-semibold ${theme.textClass} hover:underline cursor-pointer`}
-                                            >
-                                                Mark all read
-                                            </button>
-                                        </div>
-                                        <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
-                                            {notifications.map((n) => (
-                                                <div
-                                                    key={n.id}
-                                                    onClick={() =>
-                                                        setNotifications((prev) =>
-                                                            prev.map((item) =>
-                                                                item.id === n.id
-                                                                    ? { ...item, unread: false }
-                                                                    : item
-                                                            )
-                                                        )
-                                                    }
-                                                    className={`p-3.5 text-xs cursor-pointer transition hover:bg-slate-50 ${n.unread ? 'bg-teal-50/30' : ''
-                                                        }`}
-                                                >
-                                                    <div className="flex justify-between font-semibold text-slate-900">
-                                                        <span>{n.title}</span>
-                                                        <span className="text-[10px] text-slate-400">
-                                                            {n.time}
-                                                        </span>
-                                                    </div>
-                                                    <p className="text-slate-500 mt-1 leading-relaxed">
-                                                        {n.message}
-                                                    </p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={() => setMobileNavOpen(false)}
-                                aria-label="Close navigation"
-                                className="lg:hidden text-slate-400 hover:text-white"
-                            >
-                                <X className="w-5 h-5" />
-                            </button>
-                        </div>
-                    </div>
-
-                    <nav className="flex-1 px-3 py-5 space-y-1">
-                        {sidebarNav.map((item) => {
-                            const Icon = item.icon;
-                            const active = activeTab === item.id;
-                            return (
-                                <button
-                                    key={item.id}
-                                    type="button"
-                                    onClick={() => {
-                                        setActiveTab(item.id);
-                                        setMobileNavOpen(false);
-                                    }}
-                                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${active
-                                            ? `${theme.bgClass} text-white shadow-sm`
-                                            : 'text-slate-400 hover:bg-slate-900 hover:text-white'
-                                        }`}
-                                >
-                                    <span className="flex items-center gap-3">
-                                        <Icon className="w-4 h-4" />
-                                        {item.label}
-                                    </span>
-                                    {item.badge !== null && item.badge !== undefined && (
-                                        <span
-                                            className={`px-2 py-0.5 rounded-full text-[10px] ${active
-                                                    ? 'bg-white/20 text-white'
-                                                    : 'bg-slate-800 text-slate-300'
-                                                }`}
-                                        >
-                                            {item.badge}
-                                        </span>
-                                    )}
-                                </button>
-                            );
-                        })}
-                    </nav>
-
-                    {/* Live Storefront Status Card inside Sidebar */}
-                    <div className="p-4 m-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-                        <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-semibold text-slate-400">
-                                Storefront Status
-                            </span>
-                            <span
-                                className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${isBusinessOpen ? 'text-emerald-400' : 'text-rose-400'
-                                    }`}
-                            >
-                                <span
-                                    className={`w-2 h-2 rounded-full ${isBusinessOpen ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'
-                                        }`}
-                                />
-                                {isBusinessOpen ? 'Open' : 'Closed'}
-                            </span>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setIsBusinessOpen((prev) => !prev);
-                                triggerToast(
-                                    !isBusinessOpen ? 'Property is now Open' : 'Property set to Closed',
-                                    'info'
-                                );
-                            }}
-                            className="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition cursor-pointer"
-                        >
-                            {isBusinessOpen ? 'Pause Reservations' : 'Go Live Now'}
-                        </button>
-                    </div>
-                </aside>
 
                 {/* Main Content Shell */}
                 <div className="flex-1 flex flex-col min-w-0">
@@ -1059,8 +872,8 @@ export default function Dashboard() {
                                                 type="button"
                                                 onClick={() => setComplaintFilter(status)}
                                                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${complaintFilter === status
-                                                        ? `${theme.bgClass} text-white`
-                                                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                                                    ? `${theme.bgClass} text-white`
+                                                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
                                                     }`}
                                             >
                                                 {status}
@@ -1231,8 +1044,8 @@ export default function Dashboard() {
                                                             )
                                                         }
                                                         className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${item.available
-                                                                ? 'bg-emerald-50 text-emerald-700'
-                                                                : 'bg-rose-50 text-rose-700'
+                                                            ? 'bg-emerald-50 text-emerald-700'
+                                                            : 'bg-rose-50 text-rose-700'
                                                             }`}
                                                     >
                                                         {item.available ? 'Available' : 'Sold Out'}
@@ -1306,8 +1119,8 @@ export default function Dashboard() {
                                                 type="button"
                                                 onClick={() => setGalleryFilter(cat)}
                                                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${galleryFilter === cat
-                                                        ? `${theme.bgClass} text-white`
-                                                        : 'bg-white text-slate-600 border border-slate-200'
+                                                    ? `${theme.bgClass} text-white`
+                                                    : 'bg-white text-slate-600 border border-slate-200'
                                                     }`}
                                             >
                                                 {cat}
@@ -1494,8 +1307,8 @@ export default function Dashboard() {
                                                 type="button"
                                                 onClick={() => setEditTheme(key)}
                                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer ${selected
-                                                        ? 'border-slate-900 bg-slate-900 text-white'
-                                                        : 'border-slate-200 text-slate-700'
+                                                    ? 'border-slate-900 bg-slate-900 text-white'
+                                                    : 'border-slate-200 text-slate-700'
                                                     }`}
                                             >
                                                 <span

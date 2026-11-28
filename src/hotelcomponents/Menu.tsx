@@ -1,109 +1,274 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
-export type MenuItem = {
-  id: number;
-  name: string;
-  desc: string;
-  price: number;
-  category: string;
-  veg: boolean;
-  image?: string; // Cloudinary URL
-};
-
-const display = "font-[family-name:Fraunces,Georgia,serif]";
-const muted = "text-[#6B4A3A] dark:text-[#E7D6C1]";
-const card = "rounded-3xl border border-[#2B1D17]/15 bg-[#FAF6F0] dark:border-[#FAF6F0]/20 dark:bg-[#35241C]";
-
-function DishImage({ item }: { item: MenuItem }) {
-  const [failed, setFailed] = useState(false);
-  if (!item.image || failed) {
-    return (
-      <div className="grid h-44 place-items-center bg-[linear-gradient(135deg,#E7D6C1,#C48A5A)] text-6xl font-bold text-[#2B1D17]/70">
-        {item.name[0]}
-      </div>
-    );
-  }
-  return (
-    <img
-      src={item.image}
-      alt={item.name}
-      loading="lazy"
-      onError={() => setFailed(true)}
-      className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
-    />
-  );
-}
-
-/** items = null means the menu is still loading */
-export default function Menu({ items: menu }: { items: MenuItem[] | null }) {
-  const categories = useMemo(() => ["All", ...Array.from(new Set((menu ?? []).map((m) => m.category)))], [menu]);
-  const [cat, setCat] = useState("All");
+export default function Menu() {
+  const [activeCat, setActiveCat] = useState("All");
   const [vegOnly, setVegOnly] = useState(false);
 
-  if (!menu) {
-    return (
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-        {[1, 2, 3].map((n) => (
-          <li key={n} className="h-72 animate-pulse rounded-3xl bg-[#E7D6C1] dark:bg-[#6B4A3A]/70" />
-        ))}
-      </ul>
-    );
-  }
+  const pillBase =
+    "rounded-full border px-4 py-1.5 text-sm font-medium transition";
+  const pillActive =
+    "border-emerald-600 bg-emerald-600 text-white shadow-xs";
+  const pillIdle =
+    "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50";
 
-  const items = menu.filter((m) => (cat === "All" || m.category === cat) && (!vegOnly || m.veg));
+  const cardClass =
+    "group overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:shadow-md";
 
   return (
-    <div>
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        {categories.map((c) => (
+    <div className="p-5 sm:p-7">
+      {/* Filter Bar */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            key={c}
-            onClick={() => setCat(c)}
-            aria-pressed={cat === c}
-            className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${
-              cat === c
-                ? "border-[#2B1D17] bg-[#2B1D17] text-[#FAF6F0] dark:border-[#C48A5A] dark:bg-[#C48A5A] dark:text-[#2B1D17]"
-                : "border-[#2B1D17]/20 hover:bg-[#E7D6C1]/60 dark:border-[#FAF6F0]/25 dark:hover:bg-[#6B4A3A]/50"
-            }`}
+            type="button"
+            onClick={() => setActiveCat("All")}
+            aria-pressed={activeCat === "All"}
+            className={`${pillBase} ${activeCat === "All" ? pillActive : pillIdle}`}
           >
-            {c}
+            All
           </button>
-        ))}
-        <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm">
-          <input type="checkbox" checked={vegOnly} onChange={(e) => setVegOnly(e.target.checked)} className="size-4 accent-[#C48A5A]" />
-          Veg only
+          <button
+            type="button"
+            onClick={() => setActiveCat("Starters")}
+            aria-pressed={activeCat === "Starters"}
+            className={`${pillBase} ${activeCat === "Starters" ? pillActive : pillIdle}`}
+          >
+            Starters
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveCat("Mains")}
+            aria-pressed={activeCat === "Mains"}
+            className={`${pillBase} ${activeCat === "Mains" ? pillActive : pillIdle}`}
+          >
+            Mains
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveCat("Breads")}
+            aria-pressed={activeCat === "Breads"}
+            className={`${pillBase} ${activeCat === "Breads" ? pillActive : pillIdle}`}
+          >
+            Breads
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveCat("Desserts")}
+            aria-pressed={activeCat === "Desserts"}
+            className={`${pillBase} ${activeCat === "Desserts" ? pillActive : pillIdle}`}
+          >
+            Desserts
+          </button>
+        </div>
+
+        <label className="flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <input
+            type="checkbox"
+            checked={vegOnly}
+            onChange={(e) => setVegOnly(e.target.checked)}
+            className="size-4 rounded accent-emerald-600"
+          />
+          <span>Veg only</span>
         </label>
       </div>
 
-      {items.length === 0 ? (
-        <p className={muted}>No dishes match these filters.</p>
-      ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((m) => (
-            <li
-              key={m.id}
-              className={`${card} group overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_-22px_rgb(43_29_23/.55)]`}
-            >
-              <div className="overflow-hidden">
-                <DishImage item={m} />
+      {/* Menu Cards Grid */}
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Card 1 */}
+        <li className={cardClass}>
+          <div className="overflow-hidden bg-slate-100">
+            <img
+              src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=800&q=80"
+              alt="Malabar Chicken Dum Biryani"
+              loading="lazy"
+              className="h-44 w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+          </div>
+          <div className="flex items-start justify-between gap-3 p-4">
+            <div className="flex items-start gap-3">
+              <span
+                title="Non-vegetarian"
+                className="mt-1 grid size-4 shrink-0 place-items-center rounded-[3px] border-2 border-red-600"
+              >
+                <span className="size-2 rounded-full bg-red-600" />
+              </span>
+              <div>
+                <h3 className="text-base font-semibold leading-snug text-slate-900">
+                  Malabar Chicken Dum Biryani
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                  Fragrant kaima rice slow-cooked with spiced chicken, caramelized onions, and ghee.
+                </p>
               </div>
-              <div className="flex gap-4 p-5">
-                <span
-                  title={m.veg ? "Vegetarian" : "Non-vegetarian"}
-                  className={`mt-1.5 grid size-4 shrink-0 place-items-center rounded-[3px] border-2 ${m.veg ? "border-green-700" : "border-red-700"}`}
-                >
-                  <span className={`size-2 rounded-full ${m.veg ? "bg-green-700" : "bg-red-700"}`} />
-                </span>
-                <div className="flex-1">
-                  <h3 className={`${display} text-lg font-bold leading-tight`}>{m.name}</h3>
-                  <p className={`mt-1 text-[.92rem] ${muted}`}>{m.desc}</p>
-                </div>
-                <span className={`${display} text-lg font-bold`}>₹{m.price}</span>
+            </div>
+            <span className="shrink-0 text-base font-bold text-slate-900">
+              ₹340
+            </span>
+          </div>
+        </li>
+
+        {/* Card 2 */}
+        <li className={cardClass}>
+          <div className="overflow-hidden bg-slate-100">
+            <img
+              src="https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=800&q=80"
+              alt="Paneer Tikka Masala"
+              loading="lazy"
+              className="h-44 w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+          </div>
+          <div className="flex items-start justify-between gap-3 p-4">
+            <div className="flex items-start gap-3">
+              <span
+                title="Vegetarian"
+                className="mt-1 grid size-4 shrink-0 place-items-center rounded-[3px] border-2 border-emerald-600"
+              >
+                <span className="size-2 rounded-full bg-emerald-600" />
+              </span>
+              <div>
+                <h3 className="text-base font-semibold leading-snug text-slate-900">
+                  Paneer Tikka Masala
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                  Char-grilled cottage cheese cubes simmered in a rich roasted tomato and bell pepper gravy.
+                </p>
               </div>
-            </li>
-          ))}
-        </ul>
-      )}
+            </div>
+            <span className="shrink-0 text-base font-bold text-slate-900">
+              ₹290
+            </span>
+          </div>
+        </li>
+
+        {/* Card 3 (Monogram fallback) */}
+        <li className={cardClass}>
+          <div className="overflow-hidden">
+            <div className="grid h-44 place-items-center bg-gradient-to-br from-emerald-50 to-emerald-100 text-5xl font-bold text-emerald-700 transition duration-300 group-hover:scale-105">
+              A
+            </div>
+          </div>
+          <div className="flex items-start justify-between gap-3 p-4">
+            <div className="flex items-start gap-3">
+              <span
+                title="Vegetarian"
+                className="mt-1 grid size-4 shrink-0 place-items-center rounded-[3px] border-2 border-emerald-600"
+              >
+                <span className="size-2 rounded-full bg-emerald-600" />
+              </span>
+              <div>
+                <h3 className="text-base font-semibold leading-snug text-slate-900">
+                  Appam &amp; Vegetable Stew
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                  Lacy fermented rice hoppers paired with mild coconut milk and seasonal garden vegetables.
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 text-base font-bold text-slate-900">
+              ₹210
+            </span>
+          </div>
+        </li>
+
+        {/* Card 4 */}
+        <li className={cardClass}>
+          <div className="overflow-hidden bg-slate-100">
+            <img
+              src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80"
+              alt="Crispy Pepper Prawns"
+              loading="lazy"
+              className="h-44 w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+          </div>
+          <div className="flex items-start justify-between gap-3 p-4">
+            <div className="flex items-start gap-3">
+              <span
+                title="Non-vegetarian"
+                className="mt-1 grid size-4 shrink-0 place-items-center rounded-[3px] border-2 border-red-600"
+              >
+                <span className="size-2 rounded-full bg-red-600" />
+              </span>
+              <div>
+                <h3 className="text-base font-semibold leading-snug text-slate-900">
+                  Crispy Pepper Prawns
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                  Tossed with crushed Tellicherry black pepper, curry leaves, garlic, and shallots.
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 text-base font-bold text-slate-900">
+              ₹390
+            </span>
+          </div>
+        </li>
+
+        {/* Card 5 */}
+        <li className={cardClass}>
+          <div className="overflow-hidden bg-slate-100">
+            <img
+              src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80"
+              alt="Butter Garlic Naan"
+              loading="lazy"
+              className="h-44 w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+          </div>
+          <div className="flex items-start justify-between gap-3 p-4">
+            <div className="flex items-start gap-3">
+              <span
+                title="Vegetarian"
+                className="mt-1 grid size-4 shrink-0 place-items-center rounded-[3px] border-2 border-emerald-600"
+              >
+                <span className="size-2 rounded-full bg-emerald-600" />
+              </span>
+              <div>
+                <h3 className="text-base font-semibold leading-snug text-slate-900">
+                  Butter Garlic Naan
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                  Tandoor-baked leavened flatbread brushed with roasted garlic butter and fresh coriander.
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 text-base font-bold text-slate-900">
+              ₹75
+            </span>
+          </div>
+        </li>
+
+        {/* Card 6 */}
+        <li className={cardClass}>
+          <div className="overflow-hidden bg-slate-100">
+            <img
+              src="https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=800&q=80"
+              alt="Warm Gulab Jamun"
+              loading="lazy"
+              className="h-44 w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+          </div>
+          <div className="flex items-start justify-between gap-3 p-4">
+            <div className="flex items-start gap-3">
+              <span
+                title="Vegetarian"
+                className="mt-1 grid size-4 shrink-0 place-items-center rounded-[3px] border-2 border-emerald-600"
+              >
+                <span className="size-2 rounded-full bg-emerald-600" />
+              </span>
+              <div>
+                <h3 className="text-base font-semibold leading-snug text-slate-900">
+                  Warm Gulab Jamun
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                  Soft khoya dumplings soaked in cardamom-rose sugar syrup, served warm with pistachios.
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 text-base font-bold text-slate-900">
+              ₹150
+            </span>
+          </div>
+        </li>
+      </ul>
     </div>
   );
 }
