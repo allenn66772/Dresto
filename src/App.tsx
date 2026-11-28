@@ -4,7 +4,7 @@ import { Outlet, Route, Routes } from 'react-router-dom'
 // import RestaurantProfile from './RestuarentProfile'
 import AddProfile from './Addprofile'
 import AuthCard from './logins/AuthCard'
-import Dashboard from './common/Dashboard'
+// import Dashboard from './common/Dashboard'
 import HotelOwnerAuthCard from './logins/HotelOwnerAuthCard'
 // import RestaurantProfile from './features/restuarant/RestuarentProfile'
 import ProtectedRoute from './ProtectedRoute'
@@ -38,7 +38,7 @@ function App() {
           <Route path='/select-plan' element={<Selectplan />} />
           {/* <Route path='/restaurent-profile' element={<RestaurantProfile />} /> */}
           <Route path='/' element={<LandingPage />} />
-          <Route path="/owner/dashboard" element={<Dashboard />} />
+          {/* <Route path="/owner/dashboard" element={<Dashboard />} /> */}
           <Route path='/reviews' element={<Reviews />} />
           <Route path='/menu' element={<Menu />} />
           <Route path='/complaints' element={<Complaints />} />
