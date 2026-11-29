@@ -207,7 +207,7 @@ export const useAuthStore = create<AuthState>()(
             clearError: () => set({ error: null }),
         }),
         {
-            name: "craveos-auth",
+            name: "dresto-auth",
             partialize: (state) => ({
                 user: state.user,
                 token: state.token,
