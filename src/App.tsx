@@ -30,14 +30,14 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={["owner"]} />}>
 
         </Route>
-
+<Route path='/' element={<LandingPage />} />
         <Route path='/create-profile' element={<AddProfile />} />
 
 
         <Route element={<Hotellayout><Outlet /></Hotellayout>}>
           <Route path='/select-plan' element={<Selectplan />} />
           {/* <Route path='/restaurent-profile' element={<RestaurantProfile />} /> */}
-          <Route path='/' element={<LandingPage />} />
+          
           {/* <Route path="/owner/dashboard" element={<Dashboard />} /> */}
           <Route path='/reviews' element={<Reviews />} />
           <Route path='/menu' element={<Menu />} />

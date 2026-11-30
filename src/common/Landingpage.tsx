@@ -9,6 +9,7 @@ import {
     Clock,
     Utensils,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function Landingpage() {
     return (
@@ -34,9 +35,11 @@ export default function Landingpage() {
 
                             {/* CTA Buttons */}
                             <div className="flex flex-wrap items-center gap-4">
-                                <button className="px-7 py-3.5 text-sm font-semibold text-white bg-[#148873] rounded-full hover:bg-[#10705e] shadow-md shadow-teal-900/10 transition-all">
-                                    Get Started Free
-                                </button>
+                               <Link to="/owner/login">
+                                    <button className="px-7 py-3.5 text-sm font-semibold text-white bg-[#148873] rounded-full hover:bg-[#10705e] shadow-md shadow-teal-900/10 transition-all">
+                                        Get Started Free
+                                    </button>
+                               </Link>
                                 <button className="px-7 py-3.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-full hover:bg-slate-50 shadow-sm transition-all">
                                     Watch 2-Min Demo
                                 </button>

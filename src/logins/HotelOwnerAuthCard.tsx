@@ -102,7 +102,7 @@ export default function HotelOwnerAuthCard() {
                 };
 
                 await hotelOwnerLogin(payload);
-                navigate("/owner/dashboard", { replace: true });
+                navigate("/overview", { replace: true });
             }
         } catch (err: unknown) {
             if (axios.isAxiosError(err)) {
