@@ -19,6 +19,10 @@ export interface RestaurantResponse {
     message:string;
     data:Restaurant[];
 }
+export interface RestaurantListResponse {
+    count: number;
+    restaurants: Restaurant[];
+}
 
 export interface SingleRestaurentInterface {
     success:boolean;

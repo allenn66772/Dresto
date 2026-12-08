@@ -1,5 +1,5 @@
 import { API } from "../../lib/api";
-import { type Restaurant, type RestaurantResponse, type SingleRestaurentInterface } from "./restaurant.types";
+import { type Restaurant, type RestaurantListResponse, type RestaurantResponse, type SingleRestaurentInterface } from "./restaurant.types";
 
 export interface CreateRestaurantInput {
     restaurant_name: string;
@@ -18,12 +18,9 @@ interface AddRestaurantResponse {
 }
 
 export const getRestaurents = async (): Promise<Restaurant[]> => {
-    const response = await API.get<RestaurantResponse>(
-        "/owners/restuarents"
-    )
-    console.log(response.data)
-    return response.data.data
-}
+    const response = await API.get<RestaurantListResponse>("/owners/restuarents");
+    return response.data.restaurants;
+};
 
 export const addRestaurents = async (
     input: CreateRestaurantInput

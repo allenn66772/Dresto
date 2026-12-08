@@ -40,7 +40,7 @@ function App() {
           
           {/* <Route path="/owner/dashboard" element={<Dashboard />} /> */}
           <Route path='/reviews' element={<Reviews />} />
-          <Route path='/menu' element={<Menu />} />
+          <Route path="/menu/:restaurantId" element={<Menu />} />
           <Route path='/complaints' element={<Complaints />} />
           <Route path='/list/branches' element={<Listbranches/>}/>
           <Route path='/overview' element={<OverView/>}/>
