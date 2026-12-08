@@ -131,7 +131,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             id:"table",
             label:"Tables",
             icon:Table2,
-            path:""
+            path:"/owner/tables"
         },
         {
             id: "complaints",

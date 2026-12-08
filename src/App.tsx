@@ -15,6 +15,8 @@ import Menu from './hotelcomponents/Menu'
 import Complaints from './hotelcomponents/Complaints'
 import Listbranches from './hotelcomponents/Listbranches'
 import OverView from './features/restuarant/OverView'
+import TableManagement from './restaurents/TableManagement'
+
 // import AuthCard from './app/AuthCard'
 
 function App() {
@@ -44,6 +46,7 @@ function App() {
           <Route path='/complaints' element={<Complaints />} />
           <Route path='/list/branches' element={<Listbranches/>}/>
           <Route path='/overview' element={<OverView/>}/>
+          <Route path='/owner/tables' element={<TableManagement/>}/>
         </Route>
 
       </Routes>
