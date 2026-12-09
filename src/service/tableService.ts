@@ -13,7 +13,7 @@ export const AddTables=async(branchId:string,data:TableRequest)=>{
 }
 
 export const updateTable=async(branchId:string,tableId:string,data:TableRequest)=>{
-    const response=await API.patch(`/branches/${branchId}/tables/${tableId}`)
+    const response=await API.patch(`/branches/${branchId}/tables/${tableId}`,data)
     return response.data
 
 }

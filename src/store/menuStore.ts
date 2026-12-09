@@ -1,7 +1,7 @@
 
 import { create } from "zustand";
 import type { MenuItem, MenuItemRequest } from "../types/menu.types";
-import { data } from "react-router-dom";
+
 import { addMenuItem, deleteMenuItem, getAddedMenuItems, updatedMenuItem } from "../service/menuService";
 
 interface menuState{
@@ -72,7 +72,7 @@ updateItem: async (restaurantId, itemId, data) => {
 
     } catch (error: any) {
         const message =
-            error.response?.data?.message ||
+            error.result?.data?.message ||
             "Failed to update menu item";
 
         set({ error: message });
