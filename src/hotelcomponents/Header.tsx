@@ -38,61 +38,60 @@ function Header() {
 
     const handleLogout = () => {
         logout();
-        // localStorage.removeItem("craveos-auth");
         localStorage.removeItem("dresto-auth");
         setMenuOpen(false);
         navigate("/owner/login");
     };
 
     return (
-        <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur-md">
-            <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-50 border-b border-white/15 bg-black">
+            <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 {/* Logo */}
-                <Link to="/" className="group flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#148873] text-xl font-bold text-white shadow-sm">
+                <Link to="/" className="group flex items-center gap-2">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-base font-bold text-black">
                         D
                     </div>
-                    <span className="text-xl font-bold tracking-tight text-slate-900">
+                    <span className="text-lg font-bold tracking-tight text-white">
                         Dresto
                     </span>
                 </Link>
 
                 {/* Navigation Links */}
-                <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
+                <nav className="hidden items-center gap-7 text-sm font-medium text-neutral-400 md:flex">
                     <Link
                         to="/owner/dashboard"
-                        className="transition-colors hover:text-slate-900"
+                        className="transition-colors hover:text-white"
                     >
                         Dashboard
                     </Link>
                     <button
                         type="button"
-                        className="flex items-center gap-1 transition-colors hover:text-slate-900"
+                        className="flex items-center gap-1 transition-colors hover:text-white"
                     >
-                        Solutions <ChevronDown className="h-4 w-4 text-slate-400" />
+                        Solutions <ChevronDown className="h-4 w-4 text-neutral-500" />
                     </button>
                     <Link
                         to="/select-plan"
-                        className="transition-colors hover:text-slate-900"
+                        className="transition-colors hover:text-white"
                     >
                         Pricing
                     </Link>
                     <button
                         type="button"
-                        className="flex items-center gap-1 transition-colors hover:text-slate-900"
+                        className="flex items-center gap-1 transition-colors hover:text-white"
                     >
-                        Resources <ChevronDown className="h-4 w-4 text-slate-400" />
+                        Resources <ChevronDown className="h-4 w-4 text-neutral-500" />
                     </button>
                     <a
                         href="#testimonials"
-                        className="transition-colors hover:text-slate-900"
+                        className="transition-colors hover:text-white"
                     >
                         Testimonials
                     </a>
                 </nav>
 
                 {/* Auth & CTA */}
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
                     {isLoggedIn ? (
                         <div className="relative" ref={dropdownRef}>
                             <button
@@ -100,35 +99,35 @@ function Header() {
                                 onClick={() => setMenuOpen((prev) => !prev)}
                                 aria-expanded={menuOpen}
                                 aria-label="User profile menu"
-                                className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 p-1.5 pr-3 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100"
+                                className="flex items-center gap-2 rounded-full border border-white/20 p-1 pr-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                             >
-                                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#148873] text-white">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-black">
                                     <User className="h-4 w-4" />
                                 </span>
                                 <span className="hidden max-w-[120px] truncate sm:inline">
                                     {displayName || "Profile"}
                                 </span>
                                 <ChevronDown
-                                    className={`h-4 w-4 text-slate-400 transition-transform ${
+                                    className={`h-4 w-4 text-neutral-400 transition-transform ${
                                         menuOpen ? "rotate-180" : ""
                                     }`}
                                 />
                             </button>
 
                             {menuOpen && (
-                                <div className="absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg">
+                                <div className="absolute right-0 mt-2 w-52 rounded-xl border border-white/20 bg-black py-1.5">
                                     {displayName && (
-                                        <div className="border-b border-slate-100 px-3.5 py-2">
-                                            <p className="truncate text-sm font-semibold text-slate-900">
+                                        <div className="border-b border-white/15 px-3.5 py-2">
+                                            <p className="truncate text-sm font-semibold text-white">
                                                 {displayName}
                                             </p>
                                             {"hotel_name" in user! && user.hotel_name && (
-                                                <p className="truncate text-xs font-medium text-[#148873]">
+                                                <p className="truncate text-xs font-medium text-neutral-300">
                                                     {user.hotel_name}
                                                 </p>
                                             )}
                                             {"email" in user! && user.email && (
-                                                <p className="truncate text-xs text-slate-500">
+                                                <p className="truncate text-xs text-neutral-500">
                                                     {user.email}
                                                 </p>
                                             )}
@@ -138,10 +137,10 @@ function Header() {
                                     <button
                                         type="button"
                                         onClick={handleLogout}
-                                        className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50"
+                                        className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm font-medium text-neutral-300 transition-colors hover:bg-white/10 hover:text-white"
                                     >
                                         <LogOut className="h-4 w-4" />
-                                        <span>Logout</span>
+                                        <span>Log out</span>
                                     </button>
                                 </div>
                             )}
@@ -149,7 +148,7 @@ function Header() {
                     ) : (
                         <Link
                             to="/owner/register"
-                            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                            className="rounded-lg border border-white/25 px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
                         >
                             Sign In
                         </Link>
@@ -157,7 +156,7 @@ function Header() {
 
                     <button
                         type="button"
-                        className="rounded-lg bg-[#148873] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#10705e]"
+                        className="rounded-lg bg-white px-3.5 py-1.5 text-sm font-medium text-black transition-colors hover:bg-neutral-200"
                     >
                         Start Free Trial
                     </button>

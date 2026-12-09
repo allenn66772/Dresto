@@ -1,10 +1,7 @@
 import { create } from "zustand";
-import type { Restaurant } from "./restaurant.types";
-import {
-    addRestaurents,
-    getRestaurents,
-    type CreateRestaurantInput,
-} from "./restaurant.api";
+import type { Restaurant } from "../types/restaurant.types";
+import { addRestaurents, getRestaurents, type CreateRestaurantInput } from "../features/restuarant/restaurant.api";
+
 
 const SELECTED_KEY = "selectedRestaurantId";
 

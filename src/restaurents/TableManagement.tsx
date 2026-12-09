@@ -14,53 +14,72 @@ import {
 
 import type { RestaurantTable, TableRequest } from "../types/table.types";
 import { useTableStore } from "../store/tableStore";
-import { useRestaurantStore } from "../features/restuarant/restaurant.store";
+import { useRestaurantStore } from "../store/restaurant.store";
+
 
 /* ------------------------------------------------------------------ */
-/*  Glassmorphism tokens (match Sidebar & Overview)                    */
+/*  Monochrome glass tokens                                            */
+/*  Black backdrop · white light orbs · frosted white panels           */
 /* ------------------------------------------------------------------ */
 
 const auroraStyle: React.CSSProperties = {
-    background: "linear-gradient(160deg, #07080f 0%, #120f26 50%, #1c1232 100%)",
+    background: "linear-gradient(160deg, #000000 0%, #0a0a0a 50%, #151515 100%)",
 };
 
 const glassCard: React.CSSProperties = {
     background:
-        "linear-gradient(145deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%)",
-    backdropFilter: "blur(22px) saturate(160%)",
-    WebkitBackdropFilter: "blur(22px) saturate(160%)",
+        "linear-gradient(145deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 100%)",
+    backdropFilter: "blur(22px) saturate(140%)",
+    WebkitBackdropFilter: "blur(22px) saturate(140%)",
     border: "1px solid rgba(255,255,255,0.16)",
     boxShadow:
-        "0 10px 32px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.30)",
+        "0 10px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.28)",
 };
 
 const glassTile: React.CSSProperties = {
     background: "rgba(255,255,255,0.05)",
     backdropFilter: "blur(10px)",
     WebkitBackdropFilter: "blur(10px)",
-    border: "1px solid rgba(255,255,255,0.10)",
+    border: "1px solid rgba(255,255,255,0.12)",
     boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)",
 };
 
-const glassGold: React.CSSProperties = {
+// Brighter frosted white: used for highlighted secondary actions
+const glassBright: React.CSSProperties = {
     background:
-        "linear-gradient(135deg, rgba(240,214,160,0.30) 0%, rgba(212,175,106,0.08) 100%)",
-    backdropFilter: "blur(14px) saturate(180%)",
-    WebkitBackdropFilter: "blur(14px) saturate(180%)",
-    border: "1px solid rgba(240,214,160,0.55)",
+        "linear-gradient(135deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.08) 100%)",
+    backdropFilter: "blur(14px) saturate(160%)",
+    WebkitBackdropFilter: "blur(14px) saturate(160%)",
+    border: "1px solid rgba(255,255,255,0.55)",
     boxShadow:
-        "0 10px 28px rgba(212,175,106,0.25), inset 0 1px 0 rgba(255,255,255,0.45)",
+        "0 10px 28px rgba(255,255,255,0.10), inset 0 1px 0 rgba(255,255,255,0.45)",
 };
 
-const goldButton: React.CSSProperties = {
-    background: "linear-gradient(135deg, #f6e4b4 0%, #d4af6a 55%, #a8843d 100%)",
+// Solid lit white: primary buttons and the table number tile
+const whiteButton: React.CSSProperties = {
+    background: "linear-gradient(135deg, #ffffff 0%, #e5e5e5 55%, #bdbdbd 100%)",
     boxShadow:
-        "0 6px 18px rgba(212,175,106,0.40), inset 0 1px 0 rgba(255,255,255,0.6)",
-    border: "1px solid rgba(255,255,255,0.45)",
+        "0 6px 18px rgba(255,255,255,0.18), inset 0 1px 0 rgba(255,255,255,0.8)",
+    border: "1px solid rgba(255,255,255,0.6)",
+};
+
+// Dark frosted surface for modals
+const glassModal: React.CSSProperties = {
+    ...glassCard,
+    background:
+        "linear-gradient(145deg, rgba(38,38,38,0.88) 0%, rgba(10,10,10,0.92) 100%)",
+};
+
+const alertGlass: React.CSSProperties = {
+    background: "rgba(255,255,255,0.10)",
+    border: "1px solid rgba(255,255,255,0.40)",
 };
 
 const inputClass =
-    "mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-white placeholder:text-white/35 outline-none backdrop-blur transition focus:border-[#e0c27f] focus:ring-2 focus:ring-[#d4af6a]/30";
+    "mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-white placeholder:text-white/35 outline-none backdrop-blur transition focus:border-white focus:ring-2 focus:ring-white/25";
+
+const focusRing =
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80";
 
 /* ------------------------------------------------------------------ */
 /*  Component                                                          */
@@ -213,10 +232,14 @@ const TableManagement = () => {
                 className="relative grid min-h-screen place-items-center overflow-hidden p-6"
                 style={auroraStyle}
             >
-                <div className="rounded-3xl p-8 text-center" style={glassCard}>
+                <span
+                    aria-hidden
+                    className="pointer-events-none absolute left-1/4 top-1/4 h-80 w-80 rounded-full bg-white/10 blur-3xl"
+                />
+                <div className="relative rounded-3xl p-8 text-center" style={glassCard}>
                     <span
-                        className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl text-[#2a1d08]"
-                        style={goldButton}
+                        className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl text-black"
+                        style={whiteButton}
                     >
                         <Armchair className="h-6 w-6" />
                     </span>
@@ -239,55 +262,49 @@ const TableManagement = () => {
 
     const summary = [
         {
-            label: "Total Tables",
+            label: "Total tables",
             value: displayedTables.length,
             hint: `${totalSeats} seats in total`,
             Icon: LayoutGrid,
-            tint: "bg-[#d4af6a]/20 text-[#f0d9a0]",
-            valueClass: "text-white",
         },
         {
             label: "Available",
             value: availableCount,
             hint: "Ready for guests",
             Icon: CheckCircle2,
-            tint: "bg-emerald-400/20 text-emerald-200",
-            valueClass: "text-emerald-200",
         },
         {
             label: "Unavailable",
             value: unavailableCount,
             hint: "Occupied or blocked",
             Icon: XCircle,
-            tint: "bg-rose-400/20 text-rose-200",
-            valueClass: "text-rose-200",
         },
     ];
 
     return (
         <div className="relative min-h-screen overflow-hidden" style={auroraStyle}>
-            {/* Aurora orbs */}
+            {/* Light orbs: give the glass something to blur */}
             <span
                 aria-hidden
-                className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#d4af6a]/30 blur-3xl"
+                className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-white/15 blur-3xl"
             />
             <span
                 aria-hidden
-                className="pointer-events-none absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-[#7c5cff]/30 blur-3xl"
+                className="pointer-events-none absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-neutral-300/10 blur-3xl"
             />
             <span
                 aria-hidden
-                className="pointer-events-none absolute bottom-0 left-1/4 h-80 w-80 rounded-full bg-[#c2527a]/25 blur-3xl"
+                className="pointer-events-none absolute bottom-0 left-1/4 h-80 w-80 rounded-full bg-white/10 blur-3xl"
             />
 
             <div className="relative space-y-6 p-5 text-white sm:p-7">
                 {/* Header */}
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h2 className="text-xl font-bold sm:text-2xl">Table Management</h2>
+                        <h2 className="text-xl font-bold sm:text-2xl">Table management</h2>
                         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/60">
                             {branchName && (
-                                <span className="font-medium text-[#f3e2b8]">{branchName}</span>
+                                <span className="font-medium text-white">{branchName}</span>
                             )}
                             {branchLocation && (
                                 <span className="inline-flex items-center gap-1">
@@ -302,25 +319,25 @@ const TableManagement = () => {
                     <button
                         type="button"
                         onClick={openAddForm}
-                        style={goldButton}
-                        className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-[#2a1d08] transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:translate-y-px"
+                        style={whiteButton}
+                        className={`inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-black transition hover:brightness-95 active:translate-y-px ${focusRing}`}
                     >
                         <Plus className="h-4 w-4" strokeWidth={2.5} />
-                        Add Table
+                        Add table
                     </button>
                 </div>
 
                 {/* Summary */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    {summary.map(({ label, value, hint, Icon, tint, valueClass }) => (
+                    {summary.map(({ label, value, hint, Icon }) => (
                         <div key={label} className="rounded-2xl p-5" style={glassCard}>
                             <div className="flex items-center justify-between">
                                 <span className="text-sm font-medium text-white/70">{label}</span>
-                                <span className={`rounded-xl p-2.5 ${tint}`}>
+                                <span className="rounded-xl bg-white/15 p-2.5 text-white">
                                     <Icon className="h-4 w-4" />
                                 </span>
                             </div>
-                            <p className={`mt-3 text-3xl font-bold ${valueClass}`}>{value}</p>
+                            <p className="mt-3 text-3xl font-bold text-white">{value}</p>
                             <p className="mt-1 text-xs text-white/50">{hint}</p>
                         </div>
                     ))}
@@ -330,11 +347,8 @@ const TableManagement = () => {
                 {error && (
                     <p
                         role="alert"
-                        className="rounded-2xl px-4 py-3 text-sm text-rose-100"
-                        style={{
-                            background: "rgba(244,63,94,0.16)",
-                            border: "1px solid rgba(251,113,133,0.40)",
-                        }}
+                        className="rounded-2xl px-4 py-3 text-sm text-white"
+                        style={alertGlass}
                     >
                         {error}
                     </p>
@@ -353,12 +367,12 @@ const TableManagement = () => {
                     </div>
                 ) : displayedTables.length === 0 ? (
                     <div
-                        className="rounded-3xl border-dashed p-10 text-center"
+                        className="rounded-3xl p-10 text-center"
                         style={{ ...glassTile, border: "1px dashed rgba(255,255,255,0.25)" }}
                     >
                         <span
-                            className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl text-[#2a1d08]"
-                            style={goldButton}
+                            className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl text-black"
+                            style={whiteButton}
                         >
                             <Armchair className="h-6 w-6" />
                         </span>
@@ -369,11 +383,11 @@ const TableManagement = () => {
                         <button
                             type="button"
                             onClick={openAddForm}
-                            className="mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-[#f3e2b8] transition hover:brightness-110"
-                            style={glassGold}
+                            className={`mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white transition hover:brightness-125 ${focusRing}`}
+                            style={glassBright}
                         >
                             <Plus className="h-4 w-4" />
-                            Add Table
+                            Add table
                         </button>
                     </div>
                 ) : (
@@ -381,15 +395,16 @@ const TableManagement = () => {
                         {displayedTables.map((table) => (
                             <div
                                 key={table.id}
-                                className={`rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 ${table.is_available ? "" : "opacity-80"
-                                    }`}
+                                className={`rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 ${
+                                    table.is_available ? "" : "opacity-75"
+                                }`}
                                 style={glassCard}
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="flex items-center gap-3">
                                         <span
-                                            className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-base font-bold text-[#2a1d08]"
-                                            style={goldButton}
+                                            className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-base font-bold text-black"
+                                            style={whiteButton}
                                         >
                                             {table.table_no}
                                         </span>
@@ -402,15 +417,20 @@ const TableManagement = () => {
                                         </div>
                                     </div>
 
+                                    {/* Filled badge = available, outlined badge = unavailable */}
                                     <span
-                                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${table.is_available
-                                            ? "bg-emerald-400/20 text-emerald-100"
-                                            : "bg-rose-400/20 text-rose-100"
-                                            }`}
+                                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                                            table.is_available
+                                                ? "border-white bg-white text-black"
+                                                : "border-white/30 text-white/60"
+                                        }`}
                                     >
                                         <span
-                                            className={`h-1.5 w-1.5 rounded-full ${table.is_available ? "bg-emerald-300" : "bg-rose-300"
-                                                }`}
+                                            className={`h-1.5 w-1.5 rounded-full ${
+                                                table.is_available
+                                                    ? "bg-black"
+                                                    : "border border-white/60"
+                                            }`}
                                         />
                                         {table.is_available ? "Available" : "Unavailable"}
                                     </span>
@@ -425,14 +445,18 @@ const TableManagement = () => {
                                             aria-checked={table.is_available}
                                             aria-label={`Toggle availability for table ${table.table_no}`}
                                             onClick={() => handleToggle(table.id)}
-                                            className={`relative h-6 w-11 shrink-0 rounded-full border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${table.is_available
-                                                ? "border-[#f0d6a0]/60 bg-[#d4af6a]/60"
-                                                : "border-white/20 bg-white/10"
-                                                }`}
+                                            className={`relative h-6 w-11 shrink-0 rounded-full border transition ${focusRing} ${
+                                                table.is_available
+                                                    ? "border-white bg-white"
+                                                    : "border-white/25 bg-white/10"
+                                            }`}
                                         >
                                             <span
-                                                className={`absolute top-0.5 h-4.5 w-4.5 rounded-full bg-white shadow transition-all ${table.is_available ? "left-[22px]" : "left-0.5"
-                                                    }`}
+                                                className={`absolute top-0.5 rounded-full shadow transition-all ${
+                                                    table.is_available
+                                                        ? "left-[22px] bg-black"
+                                                        : "left-0.5 bg-white"
+                                                }`}
                                                 style={{ height: 18, width: 18 }}
                                             />
                                         </button>
@@ -444,7 +468,7 @@ const TableManagement = () => {
                                             type="button"
                                             onClick={() => openEditForm(table)}
                                             aria-label={`Edit table ${table.table_no}`}
-                                            className="rounded-lg p-2 text-white/70 transition hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                                            className={`rounded-lg p-2 text-white/70 transition hover:bg-white/15 hover:text-white ${focusRing}`}
                                             style={glassTile}
                                         >
                                             <Pencil className="h-4 w-4" />
@@ -454,7 +478,7 @@ const TableManagement = () => {
                                             type="button"
                                             onClick={() => setDeleteTarget(table)}
                                             aria-label={`Delete table ${table.table_no}`}
-                                            className="rounded-lg p-2 text-rose-200 transition hover:bg-rose-400/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                                            className={`rounded-lg p-2 text-white/70 transition hover:bg-white/15 hover:text-white ${focusRing}`}
                                             style={glassTile}
                                         >
                                             <Trash2 className="h-4 w-4" />
@@ -470,7 +494,7 @@ const TableManagement = () => {
             {/* Add / Edit Modal */}
             {showForm && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
                     onClick={resetForm}
                 >
                     <form
@@ -480,22 +504,18 @@ const TableManagement = () => {
                         aria-modal="true"
                         aria-labelledby="table-form-title"
                         className="w-full max-w-md space-y-5 rounded-3xl p-6"
-                        style={{
-                            ...glassCard,
-                            background:
-                                "linear-gradient(145deg, rgba(40,32,70,0.85) 0%, rgba(20,16,40,0.85) 100%)",
-                        }}
+                        style={glassModal}
                     >
                         <div className="flex items-center justify-between">
                             <h3 id="table-form-title" className="text-xl font-bold text-white">
-                                {editingTable ? "Edit Table" : "Add Table"}
+                                {editingTable ? "Edit table" : "Add table"}
                             </h3>
 
                             <button
                                 type="button"
                                 onClick={resetForm}
                                 aria-label="Close"
-                                className="rounded-lg p-1.5 text-white/60 transition hover:bg-white/15 hover:text-white"
+                                className={`rounded-lg p-1.5 text-white/60 transition hover:bg-white/15 hover:text-white ${focusRing}`}
                             >
                                 <X className="h-5 w-5" />
                             </button>
@@ -504,7 +524,7 @@ const TableManagement = () => {
                         {/* Table number */}
                         <div>
                             <label htmlFor="table-no" className="text-sm font-medium text-white/80">
-                                Table Number
+                                Table number
                             </label>
                             <input
                                 id="table-no"
@@ -537,11 +557,8 @@ const TableManagement = () => {
                         {formError && (
                             <p
                                 role="alert"
-                                className="rounded-xl px-3 py-2 text-sm text-rose-100"
-                                style={{
-                                    background: "rgba(244,63,94,0.16)",
-                                    border: "1px solid rgba(251,113,133,0.40)",
-                                }}
+                                className="rounded-xl px-3 py-2 text-sm text-white"
+                                style={alertGlass}
                             >
                                 {formError}
                             </p>
@@ -551,7 +568,7 @@ const TableManagement = () => {
                             <button
                                 type="button"
                                 onClick={resetForm}
-                                className="flex-1 rounded-xl py-3 text-sm font-semibold text-white/80 transition hover:bg-white/15 hover:text-white"
+                                className={`flex-1 rounded-xl py-3 text-sm font-semibold text-white/80 transition hover:bg-white/15 hover:text-white ${focusRing}`}
                                 style={glassTile}
                             >
                                 Cancel
@@ -560,10 +577,10 @@ const TableManagement = () => {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                style={goldButton}
-                                className="flex-1 rounded-xl py-3 text-sm font-semibold text-[#2a1d08] transition hover:brightness-105 disabled:opacity-50"
+                                style={whiteButton}
+                                className={`flex-1 rounded-xl py-3 text-sm font-semibold text-black transition hover:brightness-95 disabled:opacity-50 ${focusRing}`}
                             >
-                                {loading ? "Saving..." : editingTable ? "Update Table" : "Add Table"}
+                                {loading ? "Saving..." : editingTable ? "Update table" : "Add table"}
                             </button>
                         </div>
                     </form>
@@ -573,7 +590,7 @@ const TableManagement = () => {
             {/* Delete confirmation */}
             {deleteTarget && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
                     onClick={() => setDeleteTarget(null)}
                 >
                     <div
@@ -582,17 +599,13 @@ const TableManagement = () => {
                         aria-labelledby="delete-title"
                         onClick={(e) => e.stopPropagation()}
                         className="w-full max-w-sm rounded-3xl p-6 text-center"
-                        style={{
-                            ...glassCard,
-                            background:
-                                "linear-gradient(145deg, rgba(40,32,70,0.85) 0%, rgba(20,16,40,0.85) 100%)",
-                        }}
+                        style={glassModal}
                     >
-                        <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-rose-400/20 text-rose-200">
+                        <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-white">
                             <Trash2 className="h-5 w-5" />
                         </span>
                         <h3 id="delete-title" className="text-lg font-bold text-white">
-                            Delete Table {deleteTarget.table_no}?
+                            Delete table {deleteTarget.table_no}?
                         </h3>
                         <p className="mt-1 text-sm text-white/60">
                             This table will be removed from the branch. This can't be undone.
@@ -602,7 +615,7 @@ const TableManagement = () => {
                             <button
                                 type="button"
                                 onClick={() => setDeleteTarget(null)}
-                                className="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white/80 transition hover:bg-white/15 hover:text-white"
+                                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold text-white/80 transition hover:bg-white/15 hover:text-white ${focusRing}`}
                                 style={glassTile}
                             >
                                 Cancel
@@ -610,7 +623,8 @@ const TableManagement = () => {
                             <button
                                 type="button"
                                 onClick={confirmDelete}
-                                className="flex-1 rounded-xl border border-rose-300/50 bg-rose-500/70 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500"
+                                style={whiteButton}
+                                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold text-black transition hover:brightness-95 ${focusRing}`}
                             >
                                 Delete
                             </button>

@@ -14,7 +14,8 @@ import {
     MapPin,
     Check,
 } from "lucide-react";
-import { useRestaurantStore } from "./restaurant.store";
+import { useRestaurantStore } from "../../store/restaurant.store";
+
 
 /* ------------------------------------------------------------------ */
 /*  Types & sample data (replace with your API / store data)           */
@@ -131,40 +132,13 @@ const toRestaurant = (raw: any): Restaurant => {
 };
 
 /* ------------------------------------------------------------------ */
-/*  Glassmorphism tokens (match the Sidebar)                           */
+/*  Design tokens: black & white                                       */
 /* ------------------------------------------------------------------ */
 
-const auroraStyle: React.CSSProperties = {
-    background: "linear-gradient(160deg, #07080f 0%, #120f26 50%, #1c1232 100%)",
-};
-
-const glassCard: React.CSSProperties = {
-    background:
-        "linear-gradient(145deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%)",
-    backdropFilter: "blur(22px) saturate(160%)",
-    WebkitBackdropFilter: "blur(22px) saturate(160%)",
-    border: "1px solid rgba(255,255,255,0.16)",
-    boxShadow:
-        "0 10px 32px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.30)",
-};
-
-const glassTile: React.CSSProperties = {
-    background: "rgba(255,255,255,0.05)",
-    backdropFilter: "blur(10px)",
-    WebkitBackdropFilter: "blur(10px)",
-    border: "1px solid rgba(255,255,255,0.10)",
-    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)",
-};
-
-const glassSelected: React.CSSProperties = {
-    background:
-        "linear-gradient(135deg, rgba(240,214,160,0.30) 0%, rgba(212,175,106,0.08) 100%)",
-    backdropFilter: "blur(14px) saturate(180%)",
-    WebkitBackdropFilter: "blur(14px) saturate(180%)",
-    border: "1px solid rgba(240,214,160,0.55)",
-    boxShadow:
-        "0 10px 28px rgba(212,175,106,0.25), inset 0 1px 0 rgba(255,255,255,0.45)",
-};
+const card = "rounded-3xl border border-white/10 bg-neutral-950 p-4 sm:p-6";
+const tile = "rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5";
+const iconChip = "rounded-xl bg-white/10 p-2 text-white";
+const whiteBtn = "bg-white text-black";
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -173,20 +147,17 @@ const glassSelected: React.CSSProperties = {
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
 const activityIcon = {
-    complaint: { Icon: Clock, tint: "bg-rose-400/20 text-rose-200" },
-    review: { Icon: Star, tint: "bg-amber-300/20 text-amber-200" },
-    resolved: { Icon: CheckCircle2, tint: "bg-emerald-400/20 text-emerald-200" },
+    complaint: { Icon: Clock, tint: "bg-rose-500/15 text-rose-400" },
+    review: { Icon: Star, tint: "bg-white/10 text-white" },
+    resolved: { Icon: CheckCircle2, tint: "bg-emerald-500/15 text-emerald-400" },
 } as const;
 
 function StateScreen({ title, message }: { title: string; message: string }) {
     return (
-        <div
-            className="relative grid min-h-screen place-items-center overflow-hidden p-6"
-            style={auroraStyle}
-        >
-            <div className="rounded-3xl p-8 text-center" style={glassCard}>
+        <div className="grid min-h-screen place-items-center bg-black p-6">
+            <div className={`${card} text-center`}>
                 <h2 className="text-lg font-bold text-white">{title}</h2>
-                <p className="mt-1 max-w-sm text-sm text-white/60">{message}</p>
+                <p className="mt-1 max-w-sm text-sm text-neutral-400">{message}</p>
             </div>
         </div>
     );
@@ -258,85 +229,60 @@ export default function OverView() {
     const growthUp = selected.growth >= 0;
 
     const pillBase =
-        "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:text-sm";
+        "rounded-full border px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-sm";
+
+    const openBadge = (open: boolean, dark = false) =>
+        open
+            ? dark
+                ? "bg-emerald-600/15 text-emerald-700"
+                : "bg-emerald-500/15 text-emerald-400"
+            : dark
+                ? "bg-black/10 text-neutral-600"
+                : "bg-white/10 text-neutral-300";
 
     return (
-        <div className="relative min-h-screen overflow-hidden" style={auroraStyle}>
-            {/* Aurora orbs */}
-            <span
-                aria-hidden
-                className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#d4af6a]/30 blur-3xl"
-            />
-            <span
-                aria-hidden
-                className="pointer-events-none absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-[#7c5cff]/30 blur-3xl"
-            />
-            <span
-                aria-hidden
-                className="pointer-events-none absolute bottom-0 left-1/4 h-80 w-80 rounded-full bg-[#c2527a]/25 blur-3xl"
-            />
-
-            <div className="relative p-5 sm:p-7">
+        <div className="min-h-screen bg-black text-white">
+            <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-7">
                 {/* Header & Date Range Selector */}
-                <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                        <h1 className="text-xl font-bold text-white sm:text-2xl">
-                            Restaurant Overview
-                        </h1>
-                        <p className="mt-1 text-sm text-white/60">
+                        <h1 className="text-3xl font-extrabold">Restaurant Overview</h1>
+                        <p className="mt-1 text-sm text-neutral-400">
                             Pick an outlet to see its orders, ratings and customer feedback.
                         </p>
                     </div>
 
-                    <div
-                        className="flex flex-wrap items-center gap-2"
-                        role="group"
-                        aria-label="Date range"
-                    >
+                    <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Date range">
                         {RANGES.map((r) => (
                             <button
                                 key={r}
                                 type="button"
                                 onClick={() => setRange(r)}
                                 aria-pressed={range === r}
-                                style={range === r ? glassSelected : glassTile}
-                                className={`${pillBase} ${range === r
-                                    ? "text-white"
-                                    : "text-white/70 hover:bg-white/15 hover:text-white"
+                                className={`${pillBase} shrink-0 ${range === r
+                                    ? "border-white bg-white text-black"
+                                    : "border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10"
                                     }`}
                             >
                                 {r}
                             </button>
                         ))}
                     </div>
-                </div>
+                </header>
 
                 {/* ---------------- Restaurant picker ---------------- */}
-                <section
-                    className="mb-6 rounded-3xl p-5 sm:p-6"
-                    style={glassCard}
-                    aria-labelledby="restaurants-heading"
-                >
-                    <div className="mb-4 flex items-center justify-between">
+                <section className={card} aria-labelledby="restaurants-heading">
+                    <div className="mb-4 flex items-center justify-between gap-3">
                         <div>
-                            <h2
-                                id="restaurants-heading"
-                                className="text-base font-bold text-white"
-                            >
+                            <h2 id="restaurants-heading" className="text-lg font-semibold">
                                 Your Restaurants
                             </h2>
-                            <p className="text-xs text-white/60">
+                            <p className="text-xs text-neutral-400">
                                 Select a restaurant to view its performance
                             </p>
                         </div>
-                        <span
-                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-[#f3e2b8]"
-                            style={{
-                                background: "rgba(212,175,106,0.16)",
-                                border: "1px solid rgba(240,214,160,0.40)",
-                            }}
-                        >
-                            <Store className="h-3.5 w-3.5" />
+                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
+                            <Store className="size-3.5" />
                             {restaurants.filter((r) => r.open).length} of {restaurants.length} open
                         </span>
                     </div>
@@ -359,28 +305,25 @@ export default function OverView() {
                                             );
                                     }}
                                     aria-pressed={isSelected}
-                                    style={isSelected ? glassSelected : glassTile}
-                                    className={`relative rounded-2xl p-4 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${isSelected
-                                        ? ""
-                                        : "hover:-translate-y-0.5 hover:bg-white/15"
+                                    className={`relative rounded-2xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${isSelected
+                                        ? "border-white bg-white text-black"
+                                        : "border-white/10 bg-white/5 hover:border-white/40"
                                         }`}
                                 >
                                     {isSelected && (
-                                        <span className="absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full bg-white/90 text-[#7a5a1e]">
-                                            <Check className="h-3 w-3" strokeWidth={3} />
+                                        <span className="absolute right-3 top-3 grid size-5 place-items-center rounded-full bg-black text-white">
+                                            <Check className="size-3" strokeWidth={3} />
                                         </span>
                                     )}
 
                                     <div className="flex items-center gap-2.5 pr-6">
-                                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/15 text-white">
-                                            <Store className="h-4 w-4" />
+                                        <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${isSelected ? "bg-black text-white" : "bg-white/10"}`}>
+                                            <Store className="size-4" />
                                         </span>
                                         <div className="min-w-0">
-                                            <p className="truncate text-sm font-semibold text-white">
-                                                {r.name}
-                                            </p>
-                                            <p className="flex items-center gap-1 truncate text-xs text-white/60">
-                                                <MapPin className="h-3 w-3 shrink-0" />
+                                            <p className="truncate text-sm font-semibold">{r.name}</p>
+                                            <p className={`flex items-center gap-1 truncate text-xs ${isSelected ? "text-neutral-600" : "text-neutral-400"}`}>
+                                                <MapPin className="size-3 shrink-0" />
                                                 {r.city}
                                             </p>
                                         </div>
@@ -388,29 +331,19 @@ export default function OverView() {
 
                                     <div className="mt-4 flex items-end justify-between">
                                         <div>
-                                            <p className="text-lg font-bold text-white">
-                                                {inr(r.dailyRevenue * factor)}
-                                            </p>
-                                            <p className="text-xs text-white/60">
+                                            <p className="text-lg font-bold">{inr(r.dailyRevenue * factor)}</p>
+                                            <p className={`text-xs ${isSelected ? "text-neutral-600" : "text-neutral-400"}`}>
                                                 {Math.round(r.dailyOrders * factor).toLocaleString("en-IN")} orders
                                             </p>
                                         </div>
-                                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-200">
-                                            <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
+                                        <span className="inline-flex items-center gap-1 text-xs font-semibold">
+                                            <Star className="size-3.5 fill-current" />
                                             {r.rating.toFixed(1)}
                                         </span>
                                     </div>
 
-                                    <span
-                                        className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${r.open
-                                            ? "bg-emerald-400/20 text-emerald-100"
-                                            : "bg-slate-400/20 text-slate-200"
-                                            }`}
-                                    >
-                                        <span
-                                            className={`h-1.5 w-1.5 rounded-full ${r.open ? "bg-emerald-300" : "bg-slate-300"
-                                                }`}
-                                        />
+                                    <span className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${openBadge(r.open, isSelected)}`}>
+                                        <span className="size-1.5 rounded-full bg-current" />
                                         {r.open ? "Open now" : "Closed"}
                                     </span>
                                 </button>
@@ -420,120 +353,76 @@ export default function OverView() {
                 </section>
 
                 {/* ---------------- Selected restaurant performance ---------------- */}
-                <section
-                    className="rounded-3xl p-5 sm:p-6"
-                    style={glassCard}
-                    aria-live="polite"
-                    aria-labelledby="performance-heading"
-                >
-                    <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <section className={`${card} space-y-5`} aria-live="polite" aria-labelledby="performance-heading">
+                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                         <div>
-                            <h2
-                                id="performance-heading"
-                                className="text-lg font-bold text-white"
-                            >
+                            <h2 id="performance-heading" className="text-xl font-bold">
                                 {selected.name} — {selected.city}
                             </h2>
-                            <p className="mt-0.5 flex items-center gap-1 text-xs text-white/60">
-                                <MapPin className="h-3 w-3" />
+                            <p className="mt-0.5 flex items-center gap-1 text-xs text-neutral-400">
+                                <MapPin className="size-3" />
                                 {selected.address} · {range}
                             </p>
                         </div>
-                        <span
-                            className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${selected.open
-                                ? "bg-emerald-400/20 text-emerald-100"
-                                : "bg-slate-400/20 text-slate-200"
-                                }`}
-                        >
-                            <span
-                                className={`h-1.5 w-1.5 rounded-full ${selected.open ? "bg-emerald-300" : "bg-slate-300"
-                                    }`}
-                            />
+                        <span className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${openBadge(selected.open)}`}>
+                            <span className="size-1.5 rounded-full bg-current" />
                             {selected.open ? "Open now" : "Closed"}
                         </span>
                     </div>
 
                     {selected.note && (
-                        <div
-                            className="mb-5 rounded-2xl px-4 py-3 text-xs text-amber-100"
-                            style={{
-                                background: "rgba(251,191,36,0.14)",
-                                border: "1px solid rgba(252,211,77,0.35)",
-                            }}
-                        >
+                        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-xs text-neutral-200">
                             {selected.note}
                         </div>
                     )}
 
                     {/* KPI grid */}
-                    <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                        <div className="rounded-2xl p-4" style={glassTile}>
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-white/70">Total Revenue</span>
-                                <span className="rounded-xl bg-[#d4af6a]/20 p-2 text-[#f0d9a0]">
-                                    <IndianRupee className="h-4 w-4" />
-                                </span>
+                    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                        <div className={tile}>
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-neutral-400 sm:text-sm">Total Revenue</span>
+                                <span className={iconChip}><IndianRupee className="size-4" /></span>
                             </div>
-                            <p className="mt-3 text-2xl font-bold text-white">{inr(revenue)}</p>
-                            <p
-                                className={`mt-1.5 inline-flex items-center gap-1 text-xs font-medium ${growthUp ? "text-emerald-200" : "text-rose-200"
-                                    }`}
-                            >
-                                {growthUp ? (
-                                    <TrendingUp className="h-3.5 w-3.5" />
-                                ) : (
-                                    <TrendingDown className="h-3.5 w-3.5" />
-                                )}
+                            <p className="mt-3 text-xl font-bold sm:text-2xl">{inr(revenue)}</p>
+                            <p className={`mt-1.5 inline-flex items-center gap-1 text-xs font-medium ${growthUp ? "text-emerald-400" : "text-rose-400"}`}>
+                                {growthUp ? <TrendingUp className="size-3.5" /> : <TrendingDown className="size-3.5" />}
                                 {growthUp ? "+" : ""}
                                 {selected.growth}% {COMPARE_LABEL[range]}
                             </p>
                         </div>
 
-                        <div className="rounded-2xl p-4" style={glassTile}>
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-white/70">Orders Completed</span>
-                                <span className="rounded-xl bg-violet-400/20 p-2 text-violet-200">
-                                    <ShoppingBag className="h-4 w-4" />
-                                </span>
+                        <div className={tile}>
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-neutral-400 sm:text-sm">Orders Completed</span>
+                                <span className={iconChip}><ShoppingBag className="size-4" /></span>
                             </div>
-                            <p className="mt-3 text-2xl font-bold text-white">
-                                {orders.toLocaleString("en-IN")}
-                            </p>
-                            <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-violet-200">
-                                <ArrowUpRight className="h-3.5 w-3.5" />
-                                Avg. order value {inr(avgOrder)}
+                            <p className="mt-3 text-xl font-bold sm:text-2xl">{orders.toLocaleString("en-IN")}</p>
+                            <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-neutral-400">
+                                <ArrowUpRight className="size-3.5" />
+                                Avg. order {inr(avgOrder)}
                             </p>
                         </div>
 
-                        <div className="rounded-2xl p-4" style={glassTile}>
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-white/70">Average Rating</span>
-                                <span className="rounded-xl bg-amber-300/20 p-2 text-amber-200">
-                                    <Star className="h-4 w-4 fill-amber-300" />
-                                </span>
+                        <div className={tile}>
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-neutral-400 sm:text-sm">Average Rating</span>
+                                <span className={iconChip}><Star className="size-4 fill-white" /></span>
                             </div>
-                            <p className="mt-3 text-2xl font-bold text-white">
-                                {selected.rating.toFixed(1)} / 5.0
-                            </p>
-                            <p className="mt-1.5 text-xs text-white/60">
-                                Based on {Math.round(selected.reviews * (range === "Today" ? 1 : factor / 2.5))} customer reviews
+                            <p className="mt-3 text-xl font-bold sm:text-2xl">{selected.rating.toFixed(1)} / 5.0</p>
+                            <p className="mt-1.5 text-xs text-neutral-400">
+                                Based on {Math.round(selected.reviews * (range === "Today" ? 1 : factor / 2.5))} reviews
                             </p>
                         </div>
 
-                        <div className="rounded-2xl p-4" style={glassTile}>
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-white/70">Open Complaints</span>
-                                <span className="rounded-xl bg-rose-400/20 p-2 text-rose-200">
-                                    <MessageSquareWarning className="h-4 w-4" />
-                                </span>
+                        <div className={tile}>
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-neutral-400 sm:text-sm">Open Complaints</span>
+                                <span className={iconChip}><MessageSquareWarning className="size-4" /></span>
                             </div>
-                            <p className="mt-3 text-2xl font-bold text-white">
+                            <p className="mt-3 text-xl font-bold sm:text-2xl">
                                 {String(selected.openComplaints).padStart(2, "0")}
                             </p>
-                            <p
-                                className={`mt-1.5 text-xs font-medium ${selected.awaiting > 0 ? "text-rose-200" : "text-emerald-200"
-                                    }`}
-                            >
+                            <p className={`mt-1.5 text-xs font-medium ${selected.awaiting > 0 ? "text-rose-400" : "text-emerald-400"}`}>
                                 {selected.awaiting > 0
                                     ? `${selected.awaiting} awaiting response`
                                     : "Nothing awaiting response"}
@@ -542,45 +431,34 @@ export default function OverView() {
                     </div>
 
                     {/* Trend + Top dishes */}
-                    <div className="mb-5 grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
-                        <div className="rounded-2xl p-5" style={glassTile}>
+                    <div className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
+                        <div className={tile}>
                             <div className="mb-4">
-                                <h3 className="text-base font-bold text-white">Revenue Trend</h3>
-                                <p className="text-xs text-white/60">Daily revenue, last 7 days</p>
+                                <h3 className="font-semibold">Revenue Trend</h3>
+                                <p className="text-xs text-neutral-400">Daily revenue, last 7 days</p>
                             </div>
 
-                            <div className="flex h-40 items-end gap-2.5">
+                            <div className="flex h-40 items-end gap-2 sm:gap-3">
                                 {selected.trend.map((h, i) => (
-                                    <div
-                                        key={DAYS[i]}
-                                        className="flex h-full flex-1 flex-col items-center justify-end gap-2"
-                                    >
+                                    <div key={DAYS[i]} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
                                         <div
-                                            className="w-full rounded-t-lg"
-                                            style={{
-                                                height: `${h}%`,
-                                                background:
-                                                    i === selected.trend.length - 1
-                                                        ? "linear-gradient(180deg, rgba(244,222,170,0.95), rgba(212,175,106,0.50))"
-                                                        : "linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.12))",
-                                                border: "1px solid rgba(255,255,255,0.25)",
-                                                borderBottom: "none",
-                                            }}
+                                            className={`w-full rounded-t-lg ${i === selected.trend.length - 1 ? "bg-white" : "bg-white/25"}`}
+                                            style={{ height: `${h}%` }}
                                             title={inr((selected.dailyRevenue * h) / 100)}
                                         />
-                                        <span className="text-[11px] text-white/60">{DAYS[i]}</span>
+                                        <span className="text-[11px] text-neutral-400">{DAYS[i]}</span>
                                     </div>
                                 ))}
                             </div>
                         </div>
 
-                        <div className="rounded-2xl p-5" style={glassTile}>
+                        <div className={tile}>
                             <div className="mb-4 flex items-center justify-between">
                                 <div>
-                                    <h3 className="text-base font-bold text-white">Top Selling Dishes</h3>
-                                    <p className="text-xs text-white/60">Most ordered · {range}</p>
+                                    <h3 className="font-semibold">Top Selling Dishes</h3>
+                                    <p className="text-xs text-neutral-400">Most ordered · {range}</p>
                                 </div>
-                                <UtensilsCrossed className="h-4 w-4 text-[#f0d9a0]" />
+                                <UtensilsCrossed className="size-4 text-neutral-300" />
                             </div>
 
                             <ul className="space-y-3.5">
@@ -590,27 +468,20 @@ export default function OverView() {
                                         <li key={d.name}>
                                             <div className="flex items-center justify-between gap-3">
                                                 <div className="flex min-w-0 items-center gap-3">
-                                                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-white/15 text-xs font-bold text-white">
+                                                    <span className={`grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold ${whiteBtn}`}>
                                                         {i + 1}
                                                     </span>
                                                     <div className="min-w-0">
-                                                        <p className="truncate text-sm font-semibold text-white">
-                                                            {d.name}
-                                                        </p>
-                                                        <p className="text-xs text-white/60">
+                                                        <p className="truncate text-sm font-semibold">{d.name}</p>
+                                                        <p className="text-xs text-neutral-400">
                                                             {qty.toLocaleString("en-IN")} orders · {inr(d.price)}
                                                         </p>
                                                     </div>
                                                 </div>
-                                                <span className="shrink-0 text-sm font-bold text-white">
-                                                    {inr(qty * d.price)}
-                                                </span>
+                                                <span className="shrink-0 text-sm font-bold">{inr(qty * d.price)}</span>
                                             </div>
                                             <div className="ml-10 mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-                                                <div
-                                                    className="h-full rounded-full bg-[#e0c27f]/80"
-                                                    style={{ width: `${(d.dailyQty / maxQty) * 100}%` }}
-                                                />
+                                                <div className="h-full rounded-full bg-white" style={{ width: `${(d.dailyQty / maxQty) * 100}%` }} />
                                             </div>
                                         </li>
                                     );
@@ -620,30 +491,23 @@ export default function OverView() {
                     </div>
 
                     {/* Recent activity */}
-                    <div className="rounded-2xl p-5" style={glassTile}>
+                    <div className={tile}>
                         <div className="mb-4 flex items-center justify-between">
-                            <h3 className="text-base font-bold text-white">Recent Activity</h3>
-                            <span className="text-xs font-medium text-white/60">{selected.city}</span>
+                            <h3 className="font-semibold">Recent Activity</h3>
+                            <span className="text-xs text-neutral-400">{selected.city}</span>
                         </div>
 
                         <div className="grid gap-3 md:grid-cols-3">
                             {selected.activity.map((a) => {
                                 const { Icon, tint } = activityIcon[a.kind];
                                 return (
-                                    <div
-                                        key={a.title}
-                                        className="flex items-start gap-3 rounded-xl p-3.5"
-                                        style={{
-                                            background: "rgba(255,255,255,0.05)",
-                                            border: "1px solid rgba(255,255,255,0.08)",
-                                        }}
-                                    >
+                                    <div key={a.title} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-black p-3.5">
                                         <span className={`mt-0.5 rounded-lg p-2 ${tint}`}>
-                                            <Icon className="h-4 w-4" />
+                                            <Icon className="size-4" />
                                         </span>
                                         <div>
-                                            <p className="text-sm font-semibold text-white">{a.title}</p>
-                                            <p className="mt-0.5 text-xs text-white/60">{a.meta}</p>
+                                            <p className="text-sm font-semibold">{a.title}</p>
+                                            <p className="mt-0.5 text-xs text-neutral-400">{a.meta}</p>
                                         </div>
                                     </div>
                                 );

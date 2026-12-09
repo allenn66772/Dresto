@@ -1,5 +1,6 @@
 import { API } from "../../lib/api";
-import { type Restaurant, type RestaurantListResponse, type RestaurantResponse, type SingleRestaurentInterface } from "./restaurant.types";
+import type { Restaurant, RestaurantListResponse } from "../../types/restaurant.types";
+
 
 export interface CreateRestaurantInput {
     restaurant_name: string;

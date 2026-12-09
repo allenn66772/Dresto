@@ -19,7 +19,8 @@ import axios from "axios";
 
 import { useAuthStore } from "../features/auth/auth.store";
 import type { HotelOwner } from "../features/auth/auth.types";
-import { useRestaurantStore } from "../features/restuarant/restaurant.store";
+import { useRestaurantStore } from "../store/restaurant.store";
+
 
 type OwnerRegisterPayload = Omit<HotelOwner, "id" | "role"> & {
     registration_number: string;
@@ -48,8 +49,13 @@ export default function HotelOwnerAuthCard() {
     const isRegister = location.pathname === "/owner/register";
 
     // Authentication store
-    const hotelOwnerRegister = useAuthStore((s) => s.ownerRegister);
-    const hotelOwnerLogin = useAuthStore((s) => s.ownerLogin);
+    const hotelOwnerRegister = useAuthStore(
+        (s) => s.ownerRegister
+    );
+
+    const hotelOwnerLogin = useAuthStore(
+        (s) => s.ownerLogin
+    );
 
     // Restaurant store
     const fetchRestaurants = useRestaurantStore(
@@ -66,7 +72,9 @@ export default function HotelOwnerAuthCard() {
 
     useEffect(() => {
         const message = (
-            location.state as { registrationMessage?: string } | null
+            location.state as {
+                registrationMessage?: string;
+            } | null
         )?.registrationMessage;
 
         setSuccess(message ?? "");
@@ -123,6 +131,7 @@ export default function HotelOwnerAuthCard() {
                             "Registration successful. Please log in.",
                     },
                 });
+
             } else {
                 // OWNER LOGIN
                 const payload: OwnerLoginPayload = {
@@ -130,32 +139,33 @@ export default function HotelOwnerAuthCard() {
                     password: formData.password,
                 };
 
-                // // 1. Authenticate owner
-                // await hotelOwnerLogin(payload);
+                // 1. Authenticate owner
+                // This should also initialize the access token.
+                await hotelOwnerLogin(payload);
 
-                // // 2. Fetch restaurants belonging to this owner
-                // await fetchRestaurants();
+                // 2. Fetch restaurants belonging to this owner
+                await fetchRestaurants();
 
-                // // 3. Read the latest Zustand state
-                // const {
-                //     selectedRestaurant,
-                //     error: restaurantError,
-                // } = useRestaurantStore.getState();
+                // 3. Read the latest Zustand state
+                const {
+                    selectedRestaurant,
+                    error: restaurantError,
+                } = useRestaurantStore.getState();
 
-                // // 4. Check whether a restaurant exists
-                // if (!selectedRestaurant) {
-                //     throw new Error(
-                //         restaurantError ||
-                //         "No restaurant found. Please create a restaurant profile first."
-                //     );
-                // }
+                // 4. Check whether a restaurant exists
+                if (!selectedRestaurant) {
+                    throw new Error(
+                        restaurantError ||
+                        "No restaurant found. Please create a restaurant profile first."
+                    );
+                }
 
-                // 5. Navigate to selected restaurant overview
-                navigate(
-                    `/overview`,
-                    { replace: true }
-                );
+                // 5. Navigate to owner dashboard
+                navigate("/overview", {
+                    replace: true,
+                });
             }
+
         } catch (err: unknown) {
             if (axios.isAxiosError(err)) {
                 setError(
@@ -165,7 +175,9 @@ export default function HotelOwnerAuthCard() {
             } else if (err instanceof Error) {
                 setError(err.message);
             } else {
-                setError("Something went wrong. Please try again.");
+                setError(
+                    "Something went wrong. Please try again."
+                );
             }
         } finally {
             setLoading(false);
@@ -179,7 +191,9 @@ export default function HotelOwnerAuthCard() {
         setFormData(emptyForm);
 
         navigate(
-            isRegister ? "/owner/login" : "/owner/register"
+            isRegister
+                ? "/owner/login"
+                : "/owner/register"
         );
     };
 
@@ -194,6 +208,7 @@ export default function HotelOwnerAuthCard() {
 
     return (
         <div className="min-h-screen bg-[#FAF6F0] flex items-center justify-center p-4 sm:p-6 font-sans">
+
             <div className="relative w-full max-w-5xl min-h-[680px] bg-[#FAF6F0] rounded-[2.5rem] shadow-2xl overflow-hidden border border-[#8dd6a4]/45 flex">
 
                 {/* BRANDING PANEL */}
@@ -224,10 +239,21 @@ export default function HotelOwnerAuthCard() {
                                         ? "reg-text"
                                         : "login-text"
                                 }
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -15 }}
-                                transition={{ duration: 0.3 }}
+                                initial={{
+                                    opacity: 0,
+                                    y: 15,
+                                }}
+                                animate={{
+                                    opacity: 1,
+                                    y: 0,
+                                }}
+                                exit={{
+                                    opacity: 0,
+                                    y: -15,
+                                }}
+                                transition={{
+                                    duration: 0.3,
+                                }}
                                 className="space-y-4"
                             >
                                 <h1 className="text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
@@ -281,6 +307,7 @@ export default function HotelOwnerAuthCard() {
                     }}
                     className="w-full md:w-1/2 md:ml-[50%] max-md:!transform-none bg-[#FAF6F0] text-[#5E6B23] z-10 p-6 sm:p-10 flex flex-col justify-between"
                 >
+
                     {/* HEADER */}
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -315,12 +342,17 @@ export default function HotelOwnerAuthCard() {
                                     opacity: 0,
                                     x: isRegister ? 20 : -20,
                                 }}
-                                animate={{ opacity: 1, x: 0 }}
+                                animate={{
+                                    opacity: 1,
+                                    x: 0,
+                                }}
                                 exit={{
                                     opacity: 0,
                                     x: isRegister ? -20 : 20,
                                 }}
-                                transition={{ duration: 0.3 }}
+                                transition={{
+                                    duration: 0.3,
+                                }}
                             >
                                 <div className="mb-4">
                                     <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
@@ -358,9 +390,12 @@ export default function HotelOwnerAuthCard() {
                                     onSubmit={handleSubmit}
                                     className="space-y-3"
                                 >
+
+                                    {/* REGISTRATION FIELDS */}
                                     {isRegister && (
                                         <>
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
                                                 <div>
                                                     <label className={labelClass}>
                                                         Owner Name
@@ -406,9 +441,11 @@ export default function HotelOwnerAuthCard() {
                                                         />
                                                     </div>
                                                 </div>
+
                                             </div>
 
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
                                                 <div>
                                                     <label className={labelClass}>
                                                         Reg. Number
@@ -449,10 +486,12 @@ export default function HotelOwnerAuthCard() {
                                                         />
                                                     </div>
                                                 </div>
+
                                             </div>
                                         </>
                                     )}
 
+                                    {/* EMAIL AND PHONE */}
                                     <div
                                         className={
                                             isRegister
@@ -473,7 +512,7 @@ export default function HotelOwnerAuthCard() {
                                                     name="email"
                                                     required
                                                     maxLength={254}
-                                                    placeholder="Enter a vaild email"
+                                                    placeholder="Enter a valid email"
                                                     value={formData.email}
                                                     onChange={handleChange}
                                                     className={inputClass}
@@ -506,6 +545,7 @@ export default function HotelOwnerAuthCard() {
                                         )}
                                     </div>
 
+                                    {/* PASSWORD */}
                                     <div>
                                         <label className={labelClass}>
                                             Password
@@ -538,7 +578,9 @@ export default function HotelOwnerAuthCard() {
                                             <button
                                                 type="button"
                                                 onClick={() =>
-                                                    setShowPassword((prev) => !prev)
+                                                    setShowPassword(
+                                                        (prev) => !prev
+                                                    )
                                                 }
                                                 aria-label={
                                                     showPassword
@@ -556,6 +598,7 @@ export default function HotelOwnerAuthCard() {
                                         </div>
                                     </div>
 
+                                    {/* SUBMIT */}
                                     <button
                                         type="submit"
                                         disabled={loading}
@@ -565,14 +608,15 @@ export default function HotelOwnerAuthCard() {
                                             {loading
                                                 ? "Please wait..."
                                                 : isRegister
-                                                  ? "Create Account"
-                                                  : "Sign In"}
+                                                    ? "Create Account"
+                                                    : "Sign In"}
                                         </span>
 
                                         {!loading && (
                                             <ArrowRight className="w-4 h-4" />
                                         )}
                                     </button>
+
                                 </form>
                             </motion.div>
                         </AnimatePresence>
@@ -584,6 +628,7 @@ export default function HotelOwnerAuthCard() {
                             © {new Date().getFullYear()} Dresto
                         </span>
                     </div>
+
                 </motion.div>
             </div>
         </div>
