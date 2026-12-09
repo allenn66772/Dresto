@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { useRestaurantStore } from "../features/restuarant/restaurant.store";
+import { useRestaurantStore } from "../store/restaurant.store";
+
 
 
 interface AddRestaurantModalProps {

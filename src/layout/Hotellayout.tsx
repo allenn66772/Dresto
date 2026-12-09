@@ -6,7 +6,8 @@ import {
     Sidebar,
     type SidebarTab,
 } from "../hotelcomponents/Sidebar";
-import { useRestaurantStore } from "../features/restuarant/restaurant.store";
+import { useRestaurantStore } from "../store/restaurant.store";
+
 
 interface HotellayoutProps {
     children: ReactNode;
