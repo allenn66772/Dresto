@@ -1,15 +1,23 @@
-import { useEffect, useState, type FormEvent } from "react";
 
+import { useEffect, useState, type FormEvent } from "react";
 
 import { useStaffStore } from "../store/staffStore";
 import { useRestaurantStore } from "../store/restaurant.store";
 
-/* Design tokens (match the Menu page) */
+interface CreatedStaffCredentials {
+    username: string;
+    password: string;
+}
+
 const orange =
     "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30";
-const card = "rounded-3xl border border-white/10 bg-white/5 p-4 sm:p-6";
+
+const card =
+    "rounded-3xl border border-white/10 bg-white/5 p-4 sm:p-6";
+
 const inputClass =
     "mt-1 w-full rounded-xl border border-white/10 bg-neutral-950 px-3 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none transition focus:border-orange-500";
+
 const actionBtn =
     "flex-1 rounded-xl border px-4 py-2 text-xs font-semibold transition disabled:opacity-50 sm:flex-none";
 
@@ -35,17 +43,72 @@ const StaffManagement = () => {
     const [success, setSuccess] = useState("");
     const [formError, setFormError] = useState("");
 
+    const [createdCredentials, setCreatedCredentials] =
+        useState<CreatedStaffCredentials | null>(null);
+
+    const [showCreatedPassword, setShowCreatedPassword] =
+        useState(false);
+
+    const [copyMessage, setCopyMessage] = useState("");
+
+    const staffLoginUrl =
+        `${window.location.origin}/staff/login`;
+
     useEffect(() => {
+        setCreatedCredentials(null);
+        setShowCreatedPassword(false);
+        setCopyMessage("");
+        setSuccess("");
+        setFormError("");
+
         if (branchId) {
-            fetchStaff(branchId).catch(() => { });
+            fetchStaff(branchId).catch(() => {});
         }
     }, [branchId, fetchStaff]);
 
-    const handleCreateStaff = async (e: FormEvent<HTMLFormElement>) => {
+    const copyToClipboard = async (
+        value: string,
+        message: string
+    ) => {
+        try {
+            await navigator.clipboard.writeText(value);
+            setCopyMessage(message);
+        } catch {
+            setCopyMessage(
+                "Unable to copy automatically. Please copy manually."
+            );
+        }
+    };
+
+    const handleCopyAll = async () => {
+        if (!createdCredentials) return;
+
+        const details = `
+DRESTO - STAFF LOGIN DETAILS
+
+Restaurant: ${selectedRestaurant?.restaurant_name}
+Username: ${createdCredentials.username}
+Password: ${createdCredentials.password}
+Login URL: ${staffLoginUrl}
+
+Please keep these credentials secure.
+        `.trim();
+
+        await copyToClipboard(
+            details,
+            "All login details copied successfully."
+        );
+    };
+
+    const handleCreateStaff = async (
+        e: FormEvent<HTMLFormElement>
+    ) => {
         e.preventDefault();
 
         setSuccess("");
         setFormError("");
+        setCopyMessage("");
+        setCreatedCredentials(null);
 
         if (!username.trim() || !password) {
             setFormError("Username and password are required.");
@@ -53,18 +116,28 @@ const StaffManagement = () => {
         }
 
         if (password.length < 8) {
-            setFormError("Password must contain at least 8 characters.");
+            setFormError(
+                "Password must contain at least 8 characters."
+            );
             return;
         }
 
         try {
-            await addStaff(branchId, {
+            const newCredentials = {
                 username: username.trim(),
                 password,
-            });
+            };
+
+            await addStaff(branchId, newCredentials);
+
+            // Password is available only from the creation form.
+            // The backend does not return the original password.
+            setCreatedCredentials(newCredentials);
 
             setUsername("");
             setPassword("");
+            setShowCreatedPassword(false);
+
             setSuccess("Staff account created successfully.");
         } catch (err: any) {
             setFormError(
@@ -83,11 +156,19 @@ const StaffManagement = () => {
 
         try {
             const newStatus =
-                currentStatus === "active" ? "revoked" : "active";
+                currentStatus === "active"
+                    ? "revoked"
+                    : "active";
 
-            await changeStaffStatus(branchId, staffId, newStatus);
+            await changeStaffStatus(
+                branchId,
+                staffId,
+                newStatus
+            );
 
-            setSuccess(`Staff account ${newStatus} successfully.`);
+            setSuccess(
+                `Staff account ${newStatus} successfully.`
+            );
         } catch (err: any) {
             setFormError(
                 err.response?.data?.message ||
@@ -130,33 +211,48 @@ const StaffManagement = () => {
     return (
         <div className="min-h-screen bg-neutral-950 text-white">
             <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-7">
+
                 {/* Header */}
                 <header>
-                    <h1 className="text-3xl font-extrabold">Staff Management</h1>
+                    <h1 className="text-3xl font-extrabold">
+                        Staff Management
+                    </h1>
+
                     <p className="mt-1 text-sm text-neutral-400">
                         Manage staff access for{" "}
                         <span className="font-medium text-orange-400">
                             {selectedRestaurant.restaurant_name}
-                        </span>
-                        .
+                        </span>.
                     </p>
                 </header>
 
                 {/* Create Staff */}
                 <section className={card}>
-                    <h2 className="mb-4 text-lg font-semibold">Create Staff Account</h2>
+                    <h2 className="mb-4 text-lg font-semibold">
+                        Create Staff Account
+                    </h2>
 
-                    <form onSubmit={handleCreateStaff} className="space-y-4">
+                    <form
+                        onSubmit={handleCreateStaff}
+                        className="space-y-4"
+                    >
                         <div className="grid gap-4 sm:grid-cols-2">
+
                             <div>
-                                <label htmlFor="staff-username" className="text-sm text-neutral-300">
+                                <label
+                                    htmlFor="staff-username"
+                                    className="text-sm text-neutral-300"
+                                >
                                     Username
                                 </label>
+
                                 <input
                                     id="staff-username"
                                     type="text"
                                     value={username}
-                                    onChange={(e) => setUsername(e.target.value)}
+                                    onChange={(e) =>
+                                        setUsername(e.target.value)
+                                    }
                                     placeholder="Enter staff username"
                                     className={inputClass}
                                     required
@@ -164,14 +260,20 @@ const StaffManagement = () => {
                             </div>
 
                             <div>
-                                <label htmlFor="staff-password" className="text-sm text-neutral-300">
+                                <label
+                                    htmlFor="staff-password"
+                                    className="text-sm text-neutral-300"
+                                >
                                     Password
                                 </label>
+
                                 <input
                                     id="staff-password"
                                     type="password"
                                     value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
+                                    onChange={(e) =>
+                                        setPassword(e.target.value)
+                                    }
                                     placeholder="Minimum 8 characters"
                                     className={inputClass}
                                     required
@@ -185,20 +287,174 @@ const StaffManagement = () => {
                             disabled={loading}
                             className={`w-full rounded-2xl px-6 py-3 font-semibold disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${orange}`}
                         >
-                            {loading ? "Please wait..." : "Create Staff"}
+                            {loading
+                                ? "Please wait..."
+                                : "Create Staff"}
                         </button>
                     </form>
                 </section>
 
+                {/* Newly Created Staff Credentials */}
+                {createdCredentials && (
+                    <section className="overflow-hidden rounded-3xl border border-orange-500/30 bg-gradient-to-br from-orange-500/10 to-neutral-900 p-5 sm:p-6">
+
+                        <div className="mb-5 flex items-center gap-3">
+                            <div className="grid size-11 place-items-center rounded-xl bg-emerald-500/15 text-xl text-emerald-400">
+                                ✓
+                            </div>
+
+                            <div>
+                                <h2 className="text-lg font-bold">
+                                    Staff Account Created!
+                                </h2>
+
+                                <p className="text-xs text-neutral-400">
+                                    Share these login details with your staff member.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="space-y-4">
+
+                            {/* Username */}
+                            <div>
+                                <label className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                                    Username
+                                </label>
+
+                                <div className="mt-1 flex items-center gap-2">
+                                    <input
+                                        readOnly
+                                        value={createdCredentials.username}
+                                        className={inputClass}
+                                    />
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            copyToClipboard(
+                                                createdCredentials.username,
+                                                "Username copied."
+                                            )
+                                        }
+                                        className="rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-xs font-semibold hover:bg-white/15"
+                                    >
+                                        Copy
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Password */}
+                            <div>
+                                <label className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                                    Password
+                                </label>
+
+                                <div className="mt-1 flex items-center gap-2">
+                                    <input
+                                        readOnly
+                                        type={showCreatedPassword ? "text" : "password"}
+                                        value={createdCredentials.password}
+                                        className={inputClass}
+                                    />
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setShowCreatedPassword(
+                                                !showCreatedPassword
+                                            )
+                                        }
+                                        className="rounded-xl border border-white/10 bg-white/10 px-3 py-3 text-xs font-semibold hover:bg-white/15"
+                                    >
+                                        {showCreatedPassword ? "Hide" : "Show"}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            copyToClipboard(
+                                                createdCredentials.password,
+                                                "Password copied."
+                                            )
+                                        }
+                                        className="rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-xs font-semibold hover:bg-white/15"
+                                    >
+                                        Copy
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Login URL */}
+                            <div>
+                                <label className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                                    Staff Login Page
+                                </label>
+
+                                <div className="mt-1 flex items-center gap-2">
+                                    <input
+                                        readOnly
+                                        value={staffLoginUrl}
+                                        className={inputClass}
+                                    />
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            copyToClipboard(
+                                                staffLoginUrl,
+                                                "Login URL copied."
+                                            )
+                                        }
+                                        className="rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-xs font-semibold hover:bg-white/15"
+                                    >
+                                        Copy
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Copy All */}
+                            <button
+                                type="button"
+                                onClick={handleCopyAll}
+                                className={`w-full rounded-xl px-5 py-3 text-sm font-bold transition hover:brightness-110 ${orange}`}
+                            >
+                                Copy All Login Details
+                            </button>
+
+                            {copyMessage && (
+                                <p
+                                    role="status"
+                                    className="text-center text-xs text-emerald-400"
+                                >
+                                    {copyMessage}
+                                </p>
+                            )}
+
+                            <p className="text-xs leading-relaxed text-neutral-500">
+                                Important: This password is shown only
+                                after account creation. Save it securely
+                                and share it privately with your staff.
+                            </p>
+                        </div>
+                    </section>
+                )}
+
                 {/* Feedback */}
                 {(formError || error) && (
-                    <div role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                    <div
+                        role="alert"
+                        className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                    >
                         {formError || error}
                     </div>
                 )}
 
-                {success && (
-                    <div role="status" className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+                {success && !createdCredentials && (
+                    <div
+                        role="status"
+                        className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300"
+                    >
                         {success}
                     </div>
                 )}
@@ -206,7 +462,9 @@ const StaffManagement = () => {
                 {/* Staff List */}
                 <section className={card}>
                     <div className="mb-4 flex items-center justify-between">
-                        <h2 className="text-lg font-semibold">Staff Accounts</h2>
+                        <h2 className="text-lg font-semibold">
+                            Staff Accounts
+                        </h2>
 
                         <span className="rounded-full bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-400">
                             {staff.length} Accounts
@@ -229,21 +487,29 @@ const StaffManagement = () => {
                                     className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-neutral-900 p-4 transition hover:border-orange-500/60 sm:flex-row sm:items-center sm:justify-between"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <span className={`grid size-11 shrink-0 place-items-center rounded-full text-base font-bold uppercase ${orange}`}>
+                                        <span
+                                            className={`grid size-11 shrink-0 place-items-center rounded-full text-base font-bold uppercase ${orange}`}
+                                        >
                                             {member.username.charAt(0)}
                                         </span>
+
                                         <div>
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <h3 className="font-semibold">{member.username}</h3>
+                                                <h3 className="font-semibold">
+                                                    {member.username}
+                                                </h3>
+
                                                 <span
-                                                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${member.status === "active"
-                                                        ? "bg-emerald-500/15 text-emerald-400"
-                                                        : "bg-red-500/15 text-red-400"
-                                                        }`}
+                                                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                                                        member.status === "active"
+                                                            ? "bg-emerald-500/15 text-emerald-400"
+                                                            : "bg-red-500/15 text-red-400"
+                                                    }`}
                                                 >
                                                     {member.status}
                                                 </span>
                                             </div>
+
                                             <p className="mt-1 text-xs text-neutral-400">
                                                 Staff ID: {member.id}
                                             </p>
@@ -271,7 +537,9 @@ const StaffManagement = () => {
                                             type="button"
                                             disabled={loading}
                                             onClick={() =>
-                                                handleDeleteStaff(String(member.id))
+                                                handleDeleteStaff(
+                                                    String(member.id)
+                                                )
                                             }
                                             className={`${actionBtn} border-red-500/30 text-red-400 hover:bg-red-500/10`}
                                         >

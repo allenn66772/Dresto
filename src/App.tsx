@@ -17,6 +17,7 @@ import Listbranches from './hotelcomponents/Listbranches'
 import OverView from './features/restuarant/OverView'
 import TableManagement from './restaurents/TableManagement'
 import StaffManagement from './restaurents/StaffManagement'
+import StaffLogin from './logins/StaffLogin'
 
 // import AuthCard from './app/AuthCard'
 
@@ -29,6 +30,7 @@ function App() {
         <Route path="/register" element={<AuthCard />} />
         <Route path='/owner/login' element={<HotelOwnerAuthCard />} />
         <Route path='/owner/register' element={<HotelOwnerAuthCard />} />
+        <Route path="/staff/login" element={<StaffLogin/>}/>
         <Route path='/login' element={<AuthCard />} />
         <Route element={<ProtectedRoute allowedRoles={["owner"]} />}>
 

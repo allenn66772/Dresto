@@ -1,6 +1,6 @@
 export interface Staff{
-    id:number;
-    branch_id:number;
+    id:string;
+    branch_id:string;
     username: string;
     status: "active" | "revoked";
     created_at: string;
@@ -22,4 +22,16 @@ export interface GetStaffResponse {
     success: boolean;
     count: number;
     staff: Staff[];
+}
+
+export interface StaffLoginRequest {
+    username: string;
+    password: string;
+}
+
+export interface StaffLoginResponse {
+    success: boolean;
+    message: string;
+    token: string;
+    staff: Staff;
 }
