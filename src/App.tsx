@@ -1,4 +1,4 @@
-import LandingPage from './common/Landingpage'
+// import LandingPage from './common/Landingpage'
 import { Outlet, Route, Routes } from 'react-router-dom'
 
 // import RestaurantProfile from './RestuarentProfile'
