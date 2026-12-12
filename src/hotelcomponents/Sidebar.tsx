@@ -76,7 +76,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             id: "menu",
             label: "Menu",
             icon: UtensilsCrossed,
-            path: selectedRestaurant ? `/menu/${selectedRestaurant.id}` : undefined,
+            path: selectedRestaurant ? `/owner/menu/${selectedRestaurant.id}` : undefined,
         },
     ];
 

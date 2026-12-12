@@ -27,3 +27,23 @@ export interface QRState {
 
     clearQR: (tableId: string) => void;
 }
+
+export interface QRValidationResponse {
+    success: boolean;
+    message: string;
+    sessionToken: string;
+    session: {
+        id: string;
+        expiresAt: string;
+    };
+    restaurant: {
+        name: string;
+        location: string;
+        branchId: string;
+    };
+    table: {
+        id: string;
+        tableNo: string;
+        occupancy: number;
+    };
+}

@@ -1,31 +1,36 @@
-
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { usePlanStore } from "../store/planStore";
 import { useSubscriptionStore } from "../store/subscriptionStore";
 
-function Selectplan() {
+const focusRing =
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
+function Selectplan() {
     const {
         plans,
         loading: plansLoading,
         error: plansError,
-        fetchPlans
+        fetchPlans,
     } = usePlanStore();
 
     const {
         subscribe,
         loading: subscriptionLoading,
-        error: subscriptionError
+        error: subscriptionError,
     } = useSubscriptionStore();
 
+    // Remember which card was tapped so only that button shows "Processing..."
+    const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
+
     const handleSelectPlan = async (planId: string) => {
+        setSelectedPlanId(planId);
         try {
             const response = await subscribe(planId);
 
             if (response.success && response.checkout_url) {
                 window.location.assign(response.checkout_url);
             }
-
         } catch (error) {
             console.error("Subscription failed:", error);
         }
@@ -37,163 +42,154 @@ function Selectplan() {
 
     if (plansLoading) {
         return (
-            <div className="flex min-h-screen items-center justify-center">
-                <p>Loading subscription plans...</p>
+            <div className="flex min-h-screen items-center justify-center bg-black px-4 text-white">
+                <p className="text-sm text-neutral-400">Loading subscription plans...</p>
             </div>
         );
     }
 
     if (plansError) {
         return (
-            <div className="flex min-h-screen items-center justify-center">
-                <p className="text-red-500">{plansError}</p>
+            <div className="flex min-h-screen items-center justify-center bg-black px-4">
+                <p
+                    role="alert"
+                    className="rounded-xl bg-white px-4 py-3 text-sm font-medium text-black"
+                >
+                    {plansError}
+                </p>
             </div>
         );
     }
 
     if (plans.length === 0) {
         return (
-            <div className="flex min-h-screen items-center justify-center">
-                <p>No subscription plans available.</p>
+            <div className="flex min-h-screen items-center justify-center bg-black px-4 text-white">
+                <p className="text-sm text-neutral-400">No subscription plans available.</p>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[#f8faf6] px-4 py-12 text-[#263323] sm:px-6 lg:px-8">
+        <div className="relative min-h-screen overflow-hidden bg-black px-4 py-12 text-white sm:px-6 sm:py-16 lg:px-8">
+            {/* Light orb */}
+            <span
+                aria-hidden
+                className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-white/10 blur-3xl"
+            />
 
-            <div className="mx-auto max-w-7xl">
-
+            <div className="relative mx-auto max-w-7xl">
                 {/* Header */}
-                <div className="mb-14 text-center">
-
-                    <span className="mb-4 inline-block rounded-full bg-[#e9efdf] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#657b42]">
-                        Simple & Flexible Pricing
+                <div className="mb-12 text-center sm:mb-14">
+                    <span className="mb-4 inline-block rounded-full border border-white/25 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-300">
+                        Simple &amp; flexible pricing
                     </span>
 
                     <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
                         Choose the right plan
-                        <span className="block text-[#718b49]">
-                            for your restaurant
-                        </span>
+                        <span className="block text-neutral-500">for your restaurant</span>
                     </h1>
 
-                    <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#7b8574] sm:text-base">
-                        Everything you need to manage your restaurant,
-                        streamline operations and deliver a better
-                        customer experience.
+                    <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-neutral-400 sm:text-base">
+                        Everything you need to manage your restaurant, streamline operations
+                        and deliver a better customer experience.
                     </p>
-
                 </div>
 
                 {/* Pricing Cards */}
-                <div className="grid grid-cols-1 items-stretch gap-7 md:grid-cols-3">
+                <div className="grid grid-cols-1 items-stretch gap-5 sm:gap-7 md:grid-cols-3">
+                    {plans.map((plan) => {
+                        const isProcessing =
+                            subscriptionLoading && selectedPlanId === plan.id;
 
-                    {plans.map((plan) => (
-
-                        <div
-                            key={plan.id}
-                            className="relative flex flex-col rounded-2xl border border-[#e5e9df] bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-lg"
-                        >
-
-                            {/* Plan Info */}
-                            <div className="mb-7">
-
-                                <h2 className="text-xl font-bold text-[#34432e]">
-                                    {plan.name}
-                                </h2>
-
-                                <p className="mt-2 min-h-10 text-sm leading-6 text-[#899184]">
-                                    {plan.description}
-                                </p>
-
-                            </div>
-
-                            {/* Price */}
-                            <div className="mb-7">
-
-                                <div className="flex items-baseline gap-1">
-
-                                    <span className="text-4xl font-bold tracking-tight text-[#34432e]">
-                                        {plan.currency} {plan.amount}
-                                    </span>
-
-                                    <span className="text-sm text-[#899184]">
-                                        / {plan.billing_cycle}
-                                    </span>
-
+                        return (
+                            <div
+                                key={plan.id}
+                                className="relative flex flex-col rounded-2xl border border-white/15 bg-black p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/50 hover:bg-white/5 sm:p-7"
+                            >
+                                {/* Plan Info */}
+                                <div className="mb-6">
+                                    <h2 className="text-xl font-bold">{plan.name}</h2>
+                                    <p className="mt-2 min-h-10 text-sm leading-6 text-neutral-400">
+                                        {plan.description}
+                                    </p>
                                 </div>
 
-                                <p className="mt-2 text-xs text-[#9ba294]">
-                                    Billed per subscription cycle
-                                </p>
+                                {/* Price */}
+                                <div className="mb-6 border-y border-white/15 py-5">
+                                    <div className="flex flex-wrap items-baseline gap-1">
+                                        <span className="text-4xl font-bold tracking-tight">
+                                            {plan.currency} {plan.amount}
+                                        </span>
+                                        <span className="text-sm text-neutral-400">
+                                            / {plan.billing_cycle}
+                                        </span>
+                                    </div>
+                                    <p className="mt-2 text-xs text-neutral-500">
+                                        Billed per subscription cycle
+                                    </p>
+                                </div>
 
+                                {/* Button */}
+                                <button
+                                    type="button"
+                                    onClick={() => handleSelectPlan(plan.id)}
+                                    disabled={subscriptionLoading}
+                                    className={`mb-7 w-full rounded-xl bg-white px-5 py-3.5 text-sm font-semibold text-black transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+                                >
+                                    {isProcessing ? "Processing..." : `Choose ${plan.name}`}
+                                </button>
+
+                                {/* Plan details */}
+                                <div className="flex-1">
+                                    <p className="mb-4 text-sm font-semibold">Plan details</p>
+
+                                    <ul className="space-y-3.5">
+                                        <li className="flex items-start gap-3 text-sm text-neutral-300">
+                                            <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white text-black">
+                                                <Check className="h-3 w-3" strokeWidth={3} />
+                                            </span>
+                                            {plan.description}
+                                        </li>
+
+                                        <li className="flex items-start gap-3 text-sm text-neutral-300">
+                                            <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white text-black">
+                                                <Check className="h-3 w-3" strokeWidth={3} />
+                                            </span>
+                                            {plan.billing_cycle} billing
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
-
-                            {/* Button */}
-                            <button
-                                onClick={() => handleSelectPlan(plan.id)}
-                                disabled={subscriptionLoading}
-                                className="mb-8 w-full rounded-xl bg-[#718b49] px-5 py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-[#5e753a] disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                {subscriptionLoading
-                                    ? "Processing..."
-                                    : `Choose ${plan.name}`}
-                            </button>
-
-                            {/* Plan details */}
-                            <div className="flex-1">
-
-                                <p className="mb-5 text-sm font-semibold text-[#34432e]">
-                                    Plan details
-                                </p>
-
-                                <ul className="space-y-4">
-
-                                    <li className="flex items-start gap-3 text-sm text-[#65705e]">
-                                        <span className="text-[#718b49]">✓</span>
-                                        {plan.description}
-                                    </li>
-
-                                    <li className="flex items-start gap-3 text-sm text-[#65705e]">
-                                        <span className="text-[#718b49]">✓</span>
-                                        {plan.billing_cycle} billing
-                                    </li>
-
-                                </ul>
-
-                            </div>
-
-                        </div>
-
-                    ))}
-
+                        );
+                    })}
                 </div>
 
                 {subscriptionError && (
-                    <p className="mt-6 text-center text-sm text-red-500">
+                    <p
+                        role="alert"
+                        className="mx-auto mt-6 max-w-md rounded-xl bg-white px-4 py-3 text-center text-sm font-medium text-black"
+                    >
                         {subscriptionError}
                     </p>
                 )}
 
                 {/* Footer */}
-                <div className="mt-14 text-center">
-
-                    <p className="text-sm text-[#899184]">
+                <div className="mt-12 text-center sm:mt-14">
+                    <p className="text-sm text-neutral-400">
                         Need help choosing a plan?
-                        <span className="ml-1 cursor-pointer font-semibold text-[#718b49]">
+                        <button
+                            type="button"
+                            className={`ml-1 rounded font-semibold text-white underline-offset-4 hover:underline ${focusRing}`}
+                        >
                             Contact our support team
-                        </span>
+                        </button>
                     </p>
 
-                    <p className="mt-3 text-xs text-[#a0a899]">
+                    <p className="mt-3 text-xs text-neutral-500">
                         Prices exclude applicable taxes.
                     </p>
-
                 </div>
-
             </div>
-
         </div>
     );
 }

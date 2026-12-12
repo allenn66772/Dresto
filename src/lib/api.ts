@@ -19,3 +19,9 @@ API.interceptors.request.use((config) => {
 
     return config;
 });
+
+
+export const customerAPI=axios.create({
+    baseURL:import.meta.env.VITE_SERVER_URL,
+    timeout:15000,
+})

@@ -18,6 +18,8 @@ import OverView from './features/restuarant/OverView'
 import TableManagement from './restaurents/TableManagement'
 import StaffManagement from './restaurents/StaffManagement'
 import StaffLogin from './logins/StaffLogin'
+import UserMenuView from './User pages/UserMenuView'
+import LandingPageWrapper from './common/LandingPageWrapper'
 
 // import AuthCard from './app/AuthCard'
 
@@ -32,10 +34,12 @@ function App() {
         <Route path='/owner/register' element={<HotelOwnerAuthCard />} />
         <Route path="/staff/login" element={<StaffLogin/>}/>
         <Route path='/login' element={<AuthCard />} />
+        <Route path="/menu/:token" element={<UserMenuView />} />
         <Route element={<ProtectedRoute allowedRoles={["owner"]} />}>
 
         </Route>
-<Route path='/' element={<LandingPage />} />
+        <Route path='/' element={<LandingPageWrapper/>}/>
+{/* <Route path='/landingpage' element={<LandingPage />} /> */}
         <Route path='/create-profile' element={<AddProfile />} />
 
 
@@ -45,7 +49,7 @@ function App() {
           
           {/* <Route path="/owner/dashboard" element={<Dashboard />} /> */}
           <Route path='/reviews' element={<Reviews />} />
-          <Route path="/menu/:restaurantId" element={<Menu />} />
+          <Route path="/owner/menu/:restaurantId" element={<Menu />} />
           <Route path='/complaints' element={<Complaints />} />
           <Route path='/list/branches' element={<Listbranches/>}/>
           <Route path='/overview' element={<OverView/>}/>
