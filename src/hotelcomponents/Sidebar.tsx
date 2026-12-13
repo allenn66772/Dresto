@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useRestaurantStore } from "../store/restaurant.store";
+import { useAuthStore } from "../features/auth/auth.store";
 
 
 export type SidebarTab =
@@ -58,6 +59,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         (state) => state.selectedRestaurant
     );
     const navigate = useNavigate();
+    const user=useAuthStore((state)=>state.user)
+
+    const displayName = user
+        ? "owner_name" in user
+            ? user.owner_name
+            : user.name
+        : "";
+
 
     const navItems: NavItem[] = [
         { id: "overview", label: "Overview", icon: LayoutDashboard, path: "/overview" },
@@ -155,7 +164,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </div>
                     <div className="truncate">
                         <p className="truncate text-sm font-semibold text-white">
-                            {restaurantName}
+                            {displayName}
                         </p>
                         <p className="text-xs text-neutral-400">Owner portal</p>
                     </div>

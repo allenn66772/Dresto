@@ -20,6 +20,9 @@ import StaffManagement from './restaurents/StaffManagement'
 import StaffLogin from './logins/StaffLogin'
 import UserMenuView from './User pages/UserMenuView'
 import LandingPageWrapper from './common/LandingPageWrapper'
+import Aboutus from './common/Aboutus'
+import ContactUs from './common/ContactUs'
+import HowItWorks from './common/HowItWorks'
 
 // import AuthCard from './app/AuthCard'
 
@@ -35,6 +38,9 @@ function App() {
         <Route path="/staff/login" element={<StaffLogin/>}/>
         <Route path='/login' element={<AuthCard />} />
         <Route path="/menu/:token" element={<UserMenuView />} />
+        <Route path='/about' element={<Aboutus/>}/>
+        <Route path='/contactus' element={<ContactUs/>}/>
+        <Route path='/how-it-works' element={<HowItWorks/>}/>
         <Route element={<ProtectedRoute allowedRoles={["owner"]} />}>
 
         </Route>

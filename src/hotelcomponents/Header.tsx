@@ -64,30 +64,36 @@ function Header() {
                     >
                         Dashboard
                     </Link>
-                    <button
-                        type="button"
-                        className="flex items-center gap-1 transition-colors hover:text-white"
-                    >
-                        Solutions <ChevronDown className="h-4 w-4 text-neutral-500" />
-                    </button>
+                    <Link to="/about">
+                        <button
+                            type="button"
+                            className="flex items-center gap-1 transition-colors hover:text-white"
+                        >
+                            About Us
+                        </button>
+                    </Link>
                     <Link
                         to="/select-plan"
                         className="transition-colors hover:text-white"
                     >
-                        Pricing
+                        Subscription
                     </Link>
-                    <button
-                        type="button"
-                        className="flex items-center gap-1 transition-colors hover:text-white"
-                    >
-                        Resources <ChevronDown className="h-4 w-4 text-neutral-500" />
-                    </button>
-                    <a
-                        href="#testimonials"
-                        className="transition-colors hover:text-white"
-                    >
-                        Testimonials
-                    </a>
+                    <Link to="/contactus">
+                        <button
+                            type="button"
+                            className="flex items-center gap-1 transition-colors hover:text-white"
+                        >
+                            Contact Us
+                        </button>
+                    </Link>
+                    <Link to="/how-it-works">
+                        <button
+                            type="button"
+                            className="transition-colors hover:text-white"
+                        >
+                            How It Works
+                        </button>
+                    </Link>
                 </nav>
 
                 {/* Auth & CTA */}
@@ -108,9 +114,8 @@ function Header() {
                                     {displayName || "Profile"}
                                 </span>
                                 <ChevronDown
-                                    className={`h-4 w-4 text-neutral-400 transition-transform ${
-                                        menuOpen ? "rotate-180" : ""
-                                    }`}
+                                    className={`h-4 w-4 text-neutral-400 transition-transform ${menuOpen ? "rotate-180" : ""
+                                        }`}
                                 />
                             </button>
 
@@ -154,12 +159,12 @@ function Header() {
                         </Link>
                     )}
 
-                    <button
+                    {/* <button
                         type="button"
                         className="rounded-lg bg-white px-3.5 py-1.5 text-sm font-medium text-black transition-colors hover:bg-neutral-200"
                     >
                         Start Free Trial
-                    </button>
+                    </button> */}
                 </div>
             </div>
         </header>
