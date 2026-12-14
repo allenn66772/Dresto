@@ -22,6 +22,19 @@ export default function Menu() {
     (state) => state.selectedRestaurant
   );
 
+  const getImageUrl = (imageUrl?: string | null): string | null => {
+    if (!imageUrl) return null;
+
+    // Already an absolute URL (Cloudinary, etc.)
+    if (/^https?:\/\//i.test(imageUrl)) {
+      return imageUrl;
+    }
+
+    const backendUrl = import.meta.env.VITE_SERVER_URL;
+
+    return `${backendUrl.replace(/\/$/, "")}/${imageUrl.replace(/^\//, "")}`;
+  };
+
   const filteredItems = menuItems.filter((item) => {
     const matchesCategory = activeCat === "All" || item.category === activeCat;
     const matchesVeg = !vegOnly || item.food_type.toLowerCase() === "veg";
@@ -75,12 +88,17 @@ export default function Menu() {
           <section className="overflow-hidden rounded-2xl border border-white/15 bg-black">
             <div className="flex flex-col sm:flex-row">
               {/* Restaurant Image */}
-              <div className="h-44 w-full shrink-0 bg-neutral-900 sm:h-auto sm:w-64">
-                {selectedRestaurant.image_url ? (
+
+              {/* Restaurant Image */}
+              <div className="h-44 w-full shrink-0 overflow-hidden bg-neutral-900 sm:h-auto sm:w-64">
+                {getImageUrl(selectedRestaurant.image_url) ? (
                   <img
-                    src={selectedRestaurant.image_url}
-                    alt={selectedRestaurant.restaurant_name}
-                    className="h-full w-full object-cover grayscale"
+                    src={getImageUrl(selectedRestaurant.image_url)!}
+                    alt={selectedRestaurant.restaurant_name || "Restaurant"}
+                    className="h-full w-full object-cover "
+                    onError={(e) => {
+                      console.error("Restaurant image failed:", e.currentTarget.src);
+                    }}
                   />
                 ) : (
                   <div className="flex h-full min-h-40 items-center justify-center text-neutral-600">
@@ -89,6 +107,7 @@ export default function Menu() {
                 )}
               </div>
 
+
               {/* Restaurant Information */}
               <div className="flex flex-1 flex-col justify-center gap-3 p-5">
                 <div className="flex flex-wrap items-center gap-3">
@@ -96,11 +115,10 @@ export default function Menu() {
                     {selectedRestaurant.restaurant_name}
                   </h2>
                   <span
-                    className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${
-                      selectedRestaurant.is_active
-                        ? "border-white bg-white text-black"
-                        : "border-white/30 text-neutral-400"
-                    }`}
+                    className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${selectedRestaurant.is_active
+                      ? "border-white bg-white text-black"
+                      : "border-white/30 text-neutral-400"
+                      }`}
                   >
                     {selectedRestaurant.is_active ? "Active" : "Inactive"}
                   </span>
@@ -213,12 +231,15 @@ export default function Menu() {
               return (
                 <li key={item.id} className={card}>
                   <div className="flex gap-3 sm:flex-col">
-                    {item.image_url ? (
+                    {getImageUrl(item.image_url) ? (
                       <img
-                        src={item.image_url}
+                        src={getImageUrl(item.image_url)!}
                         alt={item.item_name}
                         loading="lazy"
                         className="size-24 shrink-0 rounded-xl object-cover grayscale sm:h-40 sm:w-full"
+                        onError={(e) => {
+                          console.error("Menu item image failed:", e.currentTarget.src);
+                        }}
                       />
                     ) : (
                       <div className="grid size-24 shrink-0 place-items-center rounded-xl bg-neutral-900 text-neutral-600 sm:h-40 sm:w-full">
@@ -235,9 +256,8 @@ export default function Menu() {
                         <span className="flex items-center gap-1.5 text-neutral-300">
                           <span
                             aria-hidden
-                            className={`inline-block size-2.5 rounded-full border border-white ${
-                              isVeg ? "bg-white" : "bg-transparent"
-                            }`}
+                            className={`inline-block size-2.5 rounded-full border border-white ${isVeg ? "bg-white" : "bg-transparent"
+                              }`}
                           />
                           {item.food_type}
                         </span>
@@ -257,11 +277,10 @@ export default function Menu() {
 
                   <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-3">
                     <span
-                      className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                        item.is_available
-                          ? "border-white bg-white text-black"
-                          : "border-white/30 text-neutral-400"
-                      }`}
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${item.is_available
+                        ? "border-white bg-white text-black"
+                        : "border-white/30 text-neutral-400"
+                        }`}
                     >
                       {item.is_available ? "Available" : "Unavailable"}
                     </span>

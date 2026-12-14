@@ -3,7 +3,7 @@ import { Outlet, Route, Routes } from 'react-router-dom'
 
 // import RestaurantProfile from './RestuarentProfile'
 import AddProfile from './Addprofile'
-import AuthCard from './logins/AuthCard'
+// import AuthCard from './logins/AuthCard'
 // import Dashboard from './common/Dashboard'
 import HotelOwnerAuthCard from './logins/HotelOwnerAuthCard'
 // import RestaurantProfile from './features/restuarant/RestuarentProfile'
@@ -32,11 +32,11 @@ function App() {
       {/* <LandingPage/> */}
       <Routes>
 
-        <Route path="/register" element={<AuthCard />} />
+        {/* <Route path="/register" element={<AuthCard />} /> */}
         <Route path='/owner/login' element={<HotelOwnerAuthCard />} />
         <Route path='/owner/register' element={<HotelOwnerAuthCard />} />
         <Route path="/staff/login" element={<StaffLogin/>}/>
-        <Route path='/login' element={<AuthCard />} />
+        {/* <Route path='/login' element={<AuthCard />} /> */}
         <Route path="/menu/:token" element={<UserMenuView />} />
         <Route path='/about' element={<Aboutus/>}/>
         <Route path='/contactus' element={<ContactUs/>}/>

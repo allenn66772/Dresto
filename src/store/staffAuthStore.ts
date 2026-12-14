@@ -3,6 +3,7 @@ import { create } from "zustand";
 import type { Staff, StaffLoginRequest } from "../types/staff.types";
 import { loginStaff } from "../service/staffAuthService";
 import { setAccessToken } from "../lib/api";
+import { useNavigate } from "react-router-dom";
 
 
 interface StaffAuthState {
@@ -16,7 +17,9 @@ interface StaffAuthState {
     clearError: () => void;
 }
 
+
 export const useStaffAuthStore = create<StaffAuthState>((set) => ({
+    
     staff: null,
     isAuthenticated: false,
     loading: false,
@@ -36,6 +39,8 @@ export const useStaffAuthStore = create<StaffAuthState>((set) => ({
                 loading: false,
                 error: null,
             });
+            
+            
         } catch (error: any) {
             const message =
                 error.response?.data?.message ||

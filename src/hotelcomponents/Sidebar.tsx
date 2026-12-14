@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import {
     LayoutDashboard,
@@ -12,10 +13,14 @@ import {
     Users,
     Table2,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+
+import {
+    useNavigate,
+    useLocation,
+} from "react-router-dom";
+
 import { useRestaurantStore } from "../store/restaurant.store";
 import { useAuthStore } from "../features/auth/auth.store";
-
 
 export type SidebarTab =
     | "overview"
@@ -26,9 +31,11 @@ export type SidebarTab =
     | "reviews"
     | "menu";
 
+type UserRole = "owner" | "staff";
+
 interface SidebarProps {
-    activeTab: SidebarTab;
-    onSelectTab: (tab: SidebarTab) => void;
+    activeTab?: SidebarTab;
+    onSelectTab?: (tab: SidebarTab) => void;
     restaurantName?: string;
     complaintsCount?: number;
     onLogout?: () => void;
@@ -40,58 +47,143 @@ interface NavItem {
     icon: React.ComponentType<{ className?: string }>;
     badge?: number;
     path?: string;
+    roles: UserRole[];
 }
 
-/* ------------------------------------------------------------------ */
-/*  Monochrome design: white on black                                  */
-/*  Black sidebar · white active pill · hairline white borders         */
-/* ------------------------------------------------------------------ */
-
 export const Sidebar: React.FC<SidebarProps> = ({
-    activeTab,
     onSelectTab,
-    restaurantName = "Grand Horizon",
+    restaurantName = "Dresto",
     complaintsCount = 0,
     onLogout,
 }) => {
     const [mobileOpen, setMobileOpen] = useState(false);
+
     const selectedRestaurant = useRestaurantStore(
         (state) => state.selectedRestaurant
     );
+
+    const user = useAuthStore((state) => state.user);
+
     const navigate = useNavigate();
-    const user=useAuthStore((state)=>state.user)
+    const location = useLocation();
+
+    const role = user?.role as UserRole | undefined;
+
+    const isStaff = role === "staff";
 
     const displayName = user
         ? "owner_name" in user
             ? user.owner_name
             : user.name
-        : "";
+        : "User";
 
+    // Current URL determines active sidebar item.
+    const getActiveTab = (path: string): SidebarTab | null => {
+        if (!path) return null;
+
+        const currentPath = location.pathname.replace(/\/+$/, "") || "/";
+
+        if (currentPath === "/overview") return "overview";
+        if (currentPath === "/list/branches") return "branches";
+
+        if (
+            currentPath === "/owner/tables" ||
+            currentPath === "/staff/tables"
+        ) {
+            return "table";
+        }
+
+        if (currentPath === "/complaints") return "complaints";
+        if (currentPath === "/reviews") return "reviews";
+
+        if (currentPath === "/owner/staff") return "staff";
+
+        // Supports both /owner/menu and /owner/menu/:restaurantId
+        if (
+            currentPath === "/owner/menu" ||
+            currentPath.startsWith("/owner/menu/")
+        ) {
+            return "menu";
+        }
+
+        if (
+            currentPath === "/staff/menu" ||
+            currentPath.startsWith("/staff/menu/")
+        ) {
+            return "menu";
+        }
+
+        return null;
+    };
+
+    const activeItem = getActiveTab(location.pathname);
 
     const navItems: NavItem[] = [
-        { id: "overview", label: "Overview", icon: LayoutDashboard, path: "/overview" },
-        { id: "branches", label: "Branches", icon: GitBranch, path: "/list/branches" },
-        { id: "table", label: "Tables", icon: Table2, path: "/owner/tables" },
+        {
+            id: "overview",
+            label: "Overview",
+            icon: LayoutDashboard,
+            path: "/overview",
+            roles: ["staff", "owner"],
+        },
+        {
+            id: "branches",
+            label: "Branches",
+            icon: GitBranch,
+            path: "/list/branches",
+            roles: ["owner"],
+        },
+        {
+            id: "table",
+            label: "Tables",
+            icon: Table2,
+            path: isStaff ? "/staff/tables" : "/owner/tables",
+            roles: ["owner", "staff"],
+        },
         {
             id: "complaints",
             label: "Customer Complaints",
             icon: MessageSquareWarning,
             badge: complaintsCount > 0 ? complaintsCount : undefined,
             path: "/complaints",
+            roles: ["owner", "staff"],
         },
-        { id: "reviews", label: "Review", icon: Star, path: "/reviews" },
-        { id: "staff", label: "Staff", icon: Users, path: "/owner/staff" },
+        {
+            id: "reviews",
+            label: "Reviews",
+            icon: Star,
+            path: "/reviews",
+            roles: ["owner"],
+        },
+        {
+            id: "staff",
+            label: "Staff",
+            icon: Users,
+            path: "/owner/staff",
+            roles: ["owner"],
+        },
         {
             id: "menu",
             label: "Menu",
             icon: UtensilsCrossed,
-            path: selectedRestaurant ? `/owner/menu/${selectedRestaurant.id}` : undefined,
+            path: isStaff
+                ? "/staff/menu"
+                : selectedRestaurant
+                    ? `/owner/menu/${selectedRestaurant.id}`
+                    : undefined,
+            roles: ["owner", "staff"],
         },
     ];
 
+    const visibleNavItems = navItems.filter((item) =>
+        role ? item.roles.includes(role) : false
+    );
+
     const handleSelect = (item: NavItem) => {
-        onSelectTab(item.id);
-        if (item.path) navigate(item.path);
+        if (!item.path) return;
+
+        onSelectTab?.(item.id);
+        navigate(item.path);
         setMobileOpen(false);
     };
 
@@ -110,19 +202,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </button>
                 </div>
 
-                {/* Navigation Links */}
-                <nav className="mt-4 flex-1 space-y-1 overflow-y-auto px-3 pb-3" aria-label="Sidebar Navigation">
-                    {navItems.map((item) => {
+                {/* Navigation */}
+                <nav
+                    className="mt-4 flex-1 space-y-1 overflow-y-auto px-3 pb-3"
+                    aria-label="Sidebar Navigation"
+                >
+                    {visibleNavItems.map((item) => {
                         const Icon = item.icon;
-                        const isActive = activeTab === item.id;
+                        const isActive = activeItem === item.id;
 
                         return (
                             <button
                                 key={item.id}
                                 type="button"
                                 onClick={() => handleSelect(item)}
+                                disabled={!item.path}
                                 aria-current={isActive ? "page" : undefined}
-                                className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+                                className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-40 ${
                                     isActive
                                         ? "bg-white text-black"
                                         : "text-neutral-400 hover:bg-white/10 hover:text-white"
@@ -136,6 +232,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                 : "text-neutral-500 group-hover:text-white"
                                         }`}
                                     />
+
                                     <span>{item.label}</span>
                                 </span>
 
@@ -156,17 +253,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </nav>
             </div>
 
-            {/* Footer: restaurant + logout */}
+            {/* Footer */}
             <div className="shrink-0 border-t border-white/15 p-3">
                 <div className="flex items-center gap-3 overflow-hidden px-2 py-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-black">
                         <Store className="h-5 w-5" />
                     </div>
-                    <div className="truncate">
+
+                    <div className="min-w-0 truncate">
                         <p className="truncate text-sm font-semibold text-white">
                             {displayName}
                         </p>
-                        <p className="text-xs text-neutral-400">Owner portal</p>
+
+                        <p className="text-xs capitalize text-neutral-400">
+                            {role ?? "User"} portal
+                        </p>
                     </div>
                 </div>
 
@@ -190,8 +291,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-black">
                         <Store className="h-4 w-4" />
                     </div>
+
                     <span className="text-sm font-semibold text-white">
-                        {restaurantName}
+                        {isStaff ? restaurantName : "Dresto"}
                     </span>
                 </div>
 
@@ -205,7 +307,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </button>
             </div>
 
-            {/* Mobile Drawer Backdrop */}
+            {/* Mobile Backdrop */}
             {mobileOpen && (
                 <div
                     className="fixed inset-0 z-40 bg-black/60 lg:hidden"
@@ -213,7 +315,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
             )}
 
-            {/* Mobile Slide-Over Sidebar */}
+            {/* Mobile Sidebar */}
             <aside
                 className={`fixed inset-y-0 left-0 z-50 w-72 transform transition-transform duration-200 ease-in-out lg:hidden ${
                     mobileOpen ? "translate-x-0" : "-translate-x-full"
@@ -222,8 +324,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {renderNavContent()}
             </aside>
 
-            {/* Desktop Fixed Sidebar */}
-            <aside className="hidden w-72 shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">
+            {/* Desktop Sidebar */}
+            <aside className="sticky top-0 hidden h-screen w-72 shrink-0 lg:block">
                 {renderNavContent()}
             </aside>
         </>

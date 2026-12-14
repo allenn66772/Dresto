@@ -12,6 +12,8 @@ import type {
     LoginResponse,
     CustomerRegisterResponse,
     OwnerRegisterResponse,
+    VerifyOwnerOTPPayload,
+    VerifyOwnerOTPResponse,
 } from "./auth.types";
 
 export const authApi = {
@@ -44,6 +46,11 @@ export const authApi = {
         );
 
         return response.data;
+    },
+    verifyOwnerOTP:async(payload:VerifyOwnerOTPPayload)=>{
+        const response=await API.post<VerifyOwnerOTPResponse>(
+            "/verify/otp",payload
+        )
     },
 
     ownerLogin: async (payload: LoginPayload) => {

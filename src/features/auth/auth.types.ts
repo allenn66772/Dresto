@@ -19,18 +19,41 @@ export interface CustomerRegisterPayload {
     phone?: string;
 }
 
+
 export interface OwnerRegisterPayload {
-    owner_name: string;
+    name: string;
     email: string;
     password: string;
+    confirm_password: string;
     phone: string;
-    hotel_name: string;
-    registration_number: string;
-    gst_number: string;
+    business_name: string;
     location?: string;
     city?: string;
     state?: string;
     pincode?: string;
+}
+
+export interface VerifyOwnerOTPPayload {
+    email: string;
+    otp: string;
+}
+
+export interface OwnerRegisterResponse {
+    success: boolean;
+    message: string;
+    email: string;
+}
+
+export interface VerifyOwnerOTPResponse {
+    success: boolean;
+    message: string;
+    owner: {
+        id: string;
+        name: string;
+        email: string;
+        phone: string;
+        business_name: string;
+    };
 }
 
 export interface Customer {

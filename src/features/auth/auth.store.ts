@@ -13,6 +13,7 @@ import type {
     CustomerRegisterPayload,
     OwnerRegisterPayload,
     LoginPayload,
+    VerifyOwnerOTPPayload,
 } from "./auth.types";
 
 type AuthUser = Customer | HotelOwner | Admin;
@@ -28,6 +29,7 @@ interface AuthState {
     customerRegister: (payload: CustomerRegisterPayload) => Promise<void>;
     customerLogin: (payload: LoginPayload) => Promise<void>;
     ownerRegister: (payload: OwnerRegisterPayload) => Promise<void>;
+    verifyOwnerOTP:(Payload:VerifyOwnerOTPPayload)=>Promise<void>;
     ownerLogin: (payload: LoginPayload) => Promise<void>;
     adminLogin: (payload: LoginPayload) => Promise<void>;
     logout: () => void;
@@ -129,6 +131,28 @@ export const useAuthStore = create<AuthState>()(
                     throw error;
                 }
             },
+            verifyOwnerOTP: async (payload) => {
+    set({ status: "loading", error: null });
+
+    try {
+        await authApi.verifyOwnerOTP(payload);
+
+        set({
+            user: null,
+            token: null,
+            authType: null,
+            status: "unauthenticated",
+            error: null,
+        });
+    } catch (error) {
+        set({
+            status: "unauthenticated",
+            error: getErrorMessage(error),
+        });
+
+        throw error;
+    }
+},
 
             // OWNER LOGIN
             ownerLogin: async (payload) => {
