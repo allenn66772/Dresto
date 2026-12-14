@@ -51,6 +51,7 @@ export const authApi = {
         const response=await API.post<VerifyOwnerOTPResponse>(
             "/verify/otp",payload
         )
+        return response.data
     },
 
     ownerLogin: async (payload: LoginPayload) => {
