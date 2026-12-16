@@ -21,6 +21,7 @@ import {
 
 import { useRestaurantStore } from "../store/restaurant.store";
 import { useAuthStore } from "../features/auth/auth.store";
+import { useStaffAuthStore } from "../store/staffAuthStore";
 
 export type SidebarTab =
     | "overview"
@@ -58,32 +59,52 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
     const [mobileOpen, setMobileOpen] = useState(false);
 
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    // Restaurant store
     const selectedRestaurant = useRestaurantStore(
         (state) => state.selectedRestaurant
     );
 
-    const user = useAuthStore((state) => state.user);
+    // Owner authentication store
+    const owner = useAuthStore((state) => state.user);
 
-    const navigate = useNavigate();
-    const location = useLocation();
+    // Staff authentication store
+    const staff = useStaffAuthStore((state) => state.staff);
+    const staffAuthenticated = useStaffAuthStore(
+        (state) => state.isAuthenticated
+    );
 
-    const role = user?.role as UserRole | undefined;
+    // Determine currently authenticated user.
+    // Staff takes priority if a staff session is active.
+    const isStaff = staffAuthenticated && !!staff;
 
-    const isStaff = role === "staff";
+    const role: UserRole | undefined = isStaff
+        ? "staff"
+        : owner
+            ? (owner.role as UserRole)
+            : undefined;
 
-    const displayName = user
-        ? "owner_name" in user
-            ? user.owner_name
-            : user.name
-        : "User";
+    const displayName = isStaff
+        ? staff?.username ?? "Staff"
+        : owner
+            ? "owner_name" in owner
+                ? owner.owner_name
+                : owner.name
+            : "User";
 
-    // Current URL determines active sidebar item.
-    const getActiveTab = (path: string): SidebarTab | null => {
-        if (!path) return null;
+    const currentRestaurantName = isStaff
+        ? staff?.restaurant_name || restaurantName
+        : "Dresto";
 
-        const currentPath = location.pathname.replace(/\/+$/, "") || "/";
+    // Active navigation item
+    const getActiveTab = (): SidebarTab | null => {
+        const currentPath =
+            location.pathname.replace(/\/+$/, "") || "/";
 
         if (currentPath === "/overview") return "overview";
+
         if (currentPath === "/list/branches") return "branches";
 
         if (
@@ -94,11 +115,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         }
 
         if (currentPath === "/complaints") return "complaints";
+
         if (currentPath === "/reviews") return "reviews";
 
         if (currentPath === "/owner/staff") return "staff";
 
-        // Supports both /owner/menu and /owner/menu/:restaurantId
         if (
             currentPath === "/owner/menu" ||
             currentPath.startsWith("/owner/menu/")
@@ -116,8 +137,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         return null;
     };
 
-    const activeItem = getActiveTab(location.pathname);
+    const activeItem = getActiveTab();
 
+    // Navigation items
     const navItems: NavItem[] = [
         {
             id: "overview",
@@ -137,7 +159,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             id: "table",
             label: "Tables",
             icon: Table2,
-            path: isStaff ? "/staff/tables" : "/owner/tables",
+            path: isStaff ? "/owner/tables" : "/owner/tables",
             roles: ["owner", "staff"],
         },
         {
@@ -175,6 +197,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
     ];
 
+    // Filter navigation based on authenticated user's role
     const visibleNavItems = navItems.filter((item) =>
         role ? item.roles.includes(role) : false
     );
@@ -190,6 +213,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const renderNavContent = () => (
         <div className="flex h-full flex-col border-r border-white/15 bg-black">
             <div className="flex min-h-0 flex-1 flex-col">
+
                 {/* Mobile close button */}
                 <div className="flex shrink-0 justify-end px-3 pt-3 lg:hidden">
                     <button
@@ -293,7 +317,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </div>
 
                     <span className="text-sm font-semibold text-white">
-                        {isStaff ? restaurantName : "Dresto"}
+                        {currentRestaurantName}
                     </span>
                 </div>
 

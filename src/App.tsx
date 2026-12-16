@@ -1,6 +1,7 @@
 // import LandingPage from './common/Landingpage'
 import { Outlet, Route, Routes } from 'react-router-dom'
 
+
 // import RestaurantProfile from './RestuarentProfile'
 import AddProfile from './Addprofile'
 // import AuthCard from './logins/AuthCard'
@@ -23,6 +24,7 @@ import LandingPageWrapper from './common/LandingPageWrapper'
 import Aboutus from './common/Aboutus'
 import ContactUs from './common/ContactUs'
 import HowItWorks from './common/HowItWorks'
+import CustomerRequests from './User pages/CustomerRequests'
 
 // import AuthCard from './app/AuthCard'
 
@@ -38,6 +40,7 @@ function App() {
         <Route path="/staff/login" element={<StaffLogin/>}/>
         {/* <Route path='/login' element={<AuthCard />} /> */}
         <Route path="/menu/:token" element={<UserMenuView />} />
+        <Route path='/customer/request' element={<CustomerRequests/>}/>
         <Route path='/about' element={<Aboutus/>}/>
         <Route path='/contactus' element={<ContactUs/>}/>
         <Route path='/how-it-works' element={<HowItWorks/>}/>

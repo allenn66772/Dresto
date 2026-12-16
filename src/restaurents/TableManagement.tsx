@@ -20,6 +20,7 @@ import {
 import type { RestaurantTable, TableRequest } from "../types/table.types";
 import { useTableStore } from "../store/tableStore";
 import { useRestaurantStore } from "../store/restaurant.store";
+import { useStaffAuthStore } from "../store/staffAuthStore";
 import { useQRStore } from "../store/qrStore";
 
 /* ------------------------------------------------------------------ */
@@ -115,14 +116,41 @@ const QRDownloadWarning = () => (
 /* ------------------------------------------------------------------ */
 
 const TableManagement = () => {
+    /*
+     * OWNER AUTHENTICATION
+     */
     const selectedRestaurant = useRestaurantStore(
         (state) => state.selectedRestaurant
     );
 
-    const branchId = selectedRestaurant
-        ? String(selectedRestaurant.id)
-        : "";
+    /*
+     * STAFF AUTHENTICATION
+     */
+    const staff = useStaffAuthStore((state) => state.staff);
 
+    const staffAuthenticated = useStaffAuthStore(
+        (state) => state.isAuthenticated
+    );
+
+    const isStaff = staffAuthenticated && !!staff;
+
+    /*
+     * BRANCH SELECTION
+     *
+     * Staff always uses their assigned branch.
+     * Owner uses their selected restaurant.
+     */
+    const branchId = isStaff
+        ? staff?.branch_id
+            ? String(staff.branch_id)
+            : ""
+        : selectedRestaurant?.id
+            ? String(selectedRestaurant.id)
+            : "";
+
+    /*
+     * RESTAURANT INFORMATION
+     */
     const branchInfo = selectedRestaurant as
         | {
               restaurant_name?: string;
@@ -131,11 +159,17 @@ const TableManagement = () => {
           }
         | null;
 
-    const branchName =
-        branchInfo?.restaurant_name ?? branchInfo?.name ?? "";
+    const branchName = isStaff
+        ? staff?.restaurant_name ?? ""
+        : branchInfo?.restaurant_name ?? branchInfo?.name ?? "";
 
-    const branchLocation = branchInfo?.location ?? "";
+    const branchLocation = isStaff
+        ? staff?.location ?? ""
+        : branchInfo?.location ?? "";
 
+    /*
+     * TABLE STORE
+     */
     const {
         tables,
         loading,
@@ -147,6 +181,9 @@ const TableManagement = () => {
         toggleAvailability,
     } = useTableStore();
 
+    /*
+     * QR STORE
+     */
     const {
         qrCodes,
         generateQR,
@@ -154,6 +191,9 @@ const TableManagement = () => {
         clearQR,
     } = useQRStore();
 
+    /*
+     * LOCAL STATE
+     */
     const [showForm, setShowForm] = useState(false);
 
     const [editingTable, setEditingTable] =
@@ -173,7 +213,9 @@ const TableManagement = () => {
     const [qrLoadingTable, setQrLoadingTable] = useState<string | null>(null);
     const [qrError, setQrError] = useState("");
 
-    /* Fetch tables */
+    /* ---------------------------------------------------------------- */
+    /* Fetch tables                                                     */
+    /* ---------------------------------------------------------------- */
 
     useEffect(() => {
         if (!branchId) {
@@ -181,14 +223,30 @@ const TableManagement = () => {
             return;
         }
 
+        let cancelled = false;
+
         setLoadedBranchId("");
 
         fetchTables(branchId)
-            .then(() => setLoadedBranchId(branchId))
-            .catch(() => setLoadedBranchId(branchId));
+            .then(() => {
+                if (!cancelled) {
+                    setLoadedBranchId(branchId);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setLoadedBranchId(branchId);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
     }, [branchId, fetchTables]);
 
-    /* Form handlers */
+    /* ---------------------------------------------------------------- */
+    /* Form handlers                                                    */
+    /* ---------------------------------------------------------------- */
 
     const resetForm = () => {
         setTableNo("");
@@ -229,7 +287,7 @@ const TableManagement = () => {
         }
 
         if (!branchId) {
-            setFormError("Please select a restaurant branch.");
+            setFormError("Restaurant branch is not available.");
             return;
         }
 
@@ -253,10 +311,12 @@ const TableManagement = () => {
         }
     };
 
-    /* Delete table */
+    /* ---------------------------------------------------------------- */
+    /* Delete table                                                     */
+    /* ---------------------------------------------------------------- */
 
     const confirmDelete = async () => {
-        if (!deleteTarget) return;
+        if (!deleteTarget || !branchId) return;
 
         try {
             await removeTable(branchId, String(deleteTarget.id));
@@ -268,9 +328,13 @@ const TableManagement = () => {
         }
     };
 
-    /* Availability */
+    /* ---------------------------------------------------------------- */
+    /* Availability                                                     */
+    /* ---------------------------------------------------------------- */
 
     const handleToggle = async (tableId: number) => {
+        if (!branchId) return;
+
         try {
             await toggleAvailability(branchId, String(tableId));
         } catch (err) {
@@ -278,7 +342,9 @@ const TableManagement = () => {
         }
     };
 
-    /* Generate QR */
+    /* ---------------------------------------------------------------- */
+    /* Generate QR                                                      */
+    /* ---------------------------------------------------------------- */
 
     const handleGenerateQR = async (tableId: string) => {
         if (!branchId || qrLoadingTable !== null) return;
@@ -299,7 +365,9 @@ const TableManagement = () => {
         }
     };
 
-    /* Regenerate QR */
+    /* ---------------------------------------------------------------- */
+    /* Regenerate QR                                                    */
+    /* ---------------------------------------------------------------- */
 
     const handleRegenerateQR = async (tableId: string) => {
         if (!branchId || qrLoadingTable !== null) return;
@@ -326,7 +394,9 @@ const TableManagement = () => {
         }
     };
 
-    /* Download QR */
+    /* ---------------------------------------------------------------- */
+    /* Download QR                                                      */
+    /* ---------------------------------------------------------------- */
 
     const handleDownloadQR = (tableId: string) => {
         const qr = qrCodes[tableId];
@@ -348,9 +418,11 @@ const TableManagement = () => {
         document.body.removeChild(link);
     };
 
-    /* No branch selected */
+    /* ---------------------------------------------------------------- */
+    /* No branch available                                              */
+    /* ---------------------------------------------------------------- */
 
-    if (!selectedRestaurant) {
+    if (!branchId) {
         return (
             <div
                 className="relative grid min-h-screen place-items-center overflow-hidden p-6"
@@ -373,30 +445,34 @@ const TableManagement = () => {
                     </span>
 
                     <h2 className="text-lg font-bold text-white">
-                        No branch selected
+                        No branch available
                     </h2>
 
                     <p className="mt-1 max-w-sm text-sm text-white/60">
-                        Please select a restaurant branch to manage tables.
+                        {isStaff
+                            ? "Your staff account does not have an assigned restaurant branch."
+                            : "Please select a restaurant branch to manage tables."}
                     </p>
                 </div>
             </div>
         );
     }
 
-    /* Summary */
+    /* ---------------------------------------------------------------- */
+    /* Summary                                                          */
+    /* ---------------------------------------------------------------- */
 
     const currentBranchLoaded = loadedBranchId === branchId;
     const displayedTables = currentBranchLoaded ? tables : [];
 
     const availableCount = displayedTables.filter(
-        (t) => t.is_available
+        (table) => table.is_available
     ).length;
 
     const unavailableCount = displayedTables.length - availableCount;
 
     const totalSeats = displayedTables.reduce(
-        (sum, t) => sum + t.occupancy,
+        (sum, table) => sum + table.occupancy,
         0
     );
 
@@ -421,6 +497,10 @@ const TableManagement = () => {
         },
     ];
 
+    /* ---------------------------------------------------------------- */
+    /* Render                                                            */
+    /* ---------------------------------------------------------------- */
+
     return (
         <div
             className="relative min-h-screen overflow-hidden"
@@ -442,6 +522,7 @@ const TableManagement = () => {
             />
 
             <div className="relative space-y-6 p-5 text-white sm:p-7">
+
                 {/* Header */}
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
@@ -627,40 +708,31 @@ const TableManagement = () => {
                                                     <Users className="h-3.5 w-3.5" />
                                                     {table.occupancy}{" "}
                                                     {table.occupancy === 1
-                                                        ? "person"
-                                                        : "people"}
+                                                        ? "seat"
+                                                        : "seats"}
                                                 </p>
                                             </div>
                                         </div>
 
                                         <span
-                                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                                            className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
                                                 table.is_available
-                                                    ? "border-white bg-white text-black"
-                                                    : "border-white/30 text-white/60"
+                                                    ? "border-white/25 bg-white/10 text-white"
+                                                    : "border-white/10 bg-white/5 text-white/50"
                                             }`}
                                         >
-                                            <span
-                                                className={`h-1.5 w-1.5 rounded-full ${
-                                                    table.is_available
-                                                        ? "bg-black"
-                                                        : "border border-white/60"
-                                                }`}
-                                            />
-
                                             {table.is_available
                                                 ? "Available"
                                                 : "Unavailable"}
                                         </span>
                                     </div>
 
-                                    {/* QR management */}
+                                    {/* QR section */}
 
-                                    <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                                        <div className="mb-3 flex items-center justify-between">
+                                    <div className="mt-5 rounded-xl border border-white/10 bg-black/20 p-3">
+                                        <div className="mb-3 flex items-center justify-between gap-2">
                                             <div className="flex items-center gap-2">
                                                 <QrCode className="h-4 w-4 text-white/80" />
-
                                                 <span className="text-sm font-semibold">
                                                     Table QR Code
                                                 </span>
@@ -689,8 +761,6 @@ const TableManagement = () => {
                                                     />
                                                 </div>
 
-                                                {/* Download warning */}
-
                                                 <div className="mb-3">
                                                     <QRDownloadWarning />
                                                 </div>
@@ -699,8 +769,6 @@ const TableManagement = () => {
 
                                         {hasActiveQR ? (
                                             <div className="space-y-2">
-                                                {/* View and Download */}
-
                                                 {tableQR?.qrCode ? (
                                                     <div className="grid grid-cols-2 gap-2">
                                                         <button
@@ -708,9 +776,7 @@ const TableManagement = () => {
                                                             onClick={() =>
                                                                 setViewQRTable(table)
                                                             }
-                                                            disabled={
-                                                                qrLoadingTable !== null
-                                                            }
+                                                            disabled={qrLoadingTable !== null}
                                                             className={`flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-50 ${focusRing}`}
                                                         >
                                                             <QrCode className="h-4 w-4" />
@@ -722,9 +788,7 @@ const TableManagement = () => {
                                                             onClick={() =>
                                                                 handleDownloadQR(tableId)
                                                             }
-                                                            disabled={
-                                                                qrLoadingTable !== null
-                                                            }
+                                                            disabled={qrLoadingTable !== null}
                                                             className={`flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:opacity-50 ${focusRing}`}
                                                         >
                                                             <Download className="h-4 w-4" />
@@ -740,8 +804,6 @@ const TableManagement = () => {
                                                         QR.
                                                     </p>
                                                 )}
-
-                                                {/* Regenerate */}
 
                                                 <button
                                                     type="button"
@@ -825,7 +887,9 @@ const TableManagement = () => {
                                         <div className="flex items-center gap-2">
                                             <button
                                                 type="button"
-                                                onClick={() => openEditForm(table)}
+                                                onClick={() =>
+                                                    openEditForm(table)
+                                                }
                                                 aria-label={`Edit table ${table.table_no}`}
                                                 className={`rounded-lg p-2 text-white/70 transition hover:bg-white/15 hover:text-white ${focusRing}`}
                                                 style={glassTile}
@@ -1102,6 +1166,7 @@ const TableManagement = () => {
                     </div>
                 </div>
             )}
+
         </div>
     );
 };

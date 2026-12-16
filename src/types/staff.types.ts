@@ -1,10 +1,12 @@
-export interface Staff{
-    id:string;
-    branch_id:string;
+export interface Staff {
+    id: string;
+    branch_id: string;
     username: string;
     status: "active" | "revoked";
-    created_at: string;
-    updated_at: string;
+    restaurant_name?: string;
+    location?: string;
+    created_at?: string;
+    updated_at?: string;
 }
 
 export interface CreateStaffRequest {
