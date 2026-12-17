@@ -1,5 +1,5 @@
 import { API } from "../lib/api";
-import type { CreateAssistanceRequestPayload, CreateAssistanceRequestResponse, GetAssistanceRequestsResponse, UpdateAssistanceRequestPayload, UpdateAssistanceRequestResponse } from "../types/assistance.types";
+import type { CreateAssistanceRequestPayload, CreateAssistanceRequestResponse,  UpdateAssistanceRequestPayload, UpdateAssistanceRequestResponse } from "../types/assistance.types";
 
 
 
