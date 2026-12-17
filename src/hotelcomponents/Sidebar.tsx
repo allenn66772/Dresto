@@ -30,7 +30,9 @@ export type SidebarTab =
     | "table"
     | "staff"
     | "reviews"
+    | "requests"
     | "menu";
+
 
 type UserRole = "owner" | "staff";
 
@@ -189,12 +191,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
             label: "Menu",
             icon: UtensilsCrossed,
             path: isStaff
-                ? "/staff/menu"
+                ? staff?.branch_id
+                    ? `/owner/menu/${staff.branch_id}`
+                    : undefined
                 : selectedRestaurant
                     ? `/owner/menu/${selectedRestaurant.id}`
                     : undefined,
             roles: ["owner", "staff"],
         },
+        {
+            id:"requests",
+            label:"Customer Requests",
+            icon:UtensilsCrossed,
+            path:"/customer/request",
+            roles:["staff"]
+
+        }
     ];
 
     // Filter navigation based on authenticated user's role
@@ -242,19 +254,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 onClick={() => handleSelect(item)}
                                 disabled={!item.path}
                                 aria-current={isActive ? "page" : undefined}
-                                className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-40 ${
-                                    isActive
+                                className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-40 ${isActive
                                         ? "bg-white text-black"
                                         : "text-neutral-400 hover:bg-white/10 hover:text-white"
-                                }`}
+                                    }`}
                             >
                                 <span className="flex items-center gap-3">
                                     <Icon
-                                        className={`h-5 w-5 shrink-0 transition-colors ${
-                                            isActive
+                                        className={`h-5 w-5 shrink-0 transition-colors ${isActive
                                                 ? "text-black"
                                                 : "text-neutral-500 group-hover:text-white"
-                                        }`}
+                                            }`}
                                     />
 
                                     <span>{item.label}</span>
@@ -262,11 +272,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                                 {item.badge !== undefined && (
                                     <span
-                                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                                            isActive
+                                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${isActive
                                                 ? "bg-black text-white"
                                                 : "bg-white text-black"
-                                        }`}
+                                            }`}
                                     >
                                         {item.badge}
                                     </span>
@@ -341,9 +350,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Mobile Sidebar */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 w-72 transform transition-transform duration-200 ease-in-out lg:hidden ${
-                    mobileOpen ? "translate-x-0" : "-translate-x-full"
-                }`}
+                className={`fixed inset-y-0 left-0 z-50 w-72 transform transition-transform duration-200 ease-in-out lg:hidden ${mobileOpen ? "translate-x-0" : "-translate-x-full"
+                    }`}
             >
                 {renderNavContent()}
             </aside>

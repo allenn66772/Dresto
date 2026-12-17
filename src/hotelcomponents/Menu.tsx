@@ -1,31 +1,96 @@
+
 import { useEffect, useState } from "react";
-import { MapPin, UtensilsCrossed, Phone, Mail, Search, Plus } from "lucide-react";
-import { useMenuStore } from "../store/menuStore";
+import {
+  MapPin,
+  UtensilsCrossed,
+  Phone,
+  Mail,
+  Search,
+  Plus,
+} from "lucide-react";
 import { useParams } from "react-router-dom";
+
+import { useMenuStore } from "../store/menuStore";
+import { useRestaurantStore } from "../store/restaurant.store";
+import { useStaffAuthStore } from "../store/staffAuthStore";
 
 import AddItemModal from "./AddItemModal";
 import type { MenuItem } from "../types/menu.types";
-import { useRestaurantStore } from "../store/restaurant.store";
 
 const categories = ["All", "Starters", "Mains", "Breads", "Desserts"];
 
 export default function Menu() {
   const { restaurantId } = useParams();
+
+  // Menu store
   const menuItems = useMenuStore((state) => state.menuItems);
   const fetchMenuItems = useMenuStore((state) => state.fetchMenuItems);
   const deleteMenuitem = useMenuStore((state) => state.deleteMenuitem);
-  const [activeCat, setActiveCat] = useState("All");
-  const [showModal, setShowModal] = useState(false);
-  const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
-  const [vegOnly, setVegOnly] = useState(false);
+
+  // Staff authentication store
+  const staff = useStaffAuthStore((state) => state.staff);
+
+  // Owner restaurant store
   const selectedRestaurant = useRestaurantStore(
     (state) => state.selectedRestaurant
   );
 
+  // Determine current user
+  const isStaff = Boolean(staff);
+
+  // Staff always uses their assigned branch.
+  // Owner uses the branch from the URL, falling back to selected restaurant.
+  const activeBranchId = isStaff
+    ? String(staff?.branch_id ?? "")
+    : String(restaurantId ?? selectedRestaurant?.id ?? "");
+
+  // Restaurant details based on authenticated user
+  const restaurantName = isStaff
+    ? staff?.restaurant_name
+    : selectedRestaurant?.restaurant_name;
+
+  const restaurantLocation = isStaff
+    ? staff?.location
+    : selectedRestaurant?.location;
+
+  const restaurantBranchId = isStaff
+    ? staff?.branch_id
+    : selectedRestaurant?.id;
+
+  const restaurantCuisine = isStaff
+    ? null
+    : selectedRestaurant?.cuisine;
+
+  const restaurantPhone = isStaff
+    ? null
+    : selectedRestaurant?.phone;
+
+  const restaurantEmail = isStaff
+    ? null
+    : selectedRestaurant?.email;
+
+  const restaurantFssai = isStaff
+    ? null
+    : selectedRestaurant?.fssai_reg_no;
+
+  const restaurantImage = isStaff
+    ? null
+    : selectedRestaurant?.image_url;
+
+  const restaurantActive = isStaff
+    ? staff?.status === "active"
+    : selectedRestaurant?.is_active;
+
+  // Component states
+  const [activeCat, setActiveCat] = useState("All");
+  const [showModal, setShowModal] = useState(false);
+  const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+  const [vegOnly, setVegOnly] = useState(false);
+
+  // Image URL helper
   const getImageUrl = (imageUrl?: string | null): string | null => {
     if (!imageUrl) return null;
 
-    // Already an absolute URL (Cloudinary, etc.)
     if (/^https?:\/\//i.test(imageUrl)) {
       return imageUrl;
     }
@@ -35,27 +100,52 @@ export default function Menu() {
     return `${backendUrl.replace(/\/$/, "")}/${imageUrl.replace(/^\//, "")}`;
   };
 
+  // Fetch menu items for the correct branch
+  useEffect(() => {
+    if (!activeBranchId) return;
+
+    fetchMenuItems(activeBranchId);
+  }, [activeBranchId, fetchMenuItems]);
+
+  // Filter menu items
   const filteredItems = menuItems.filter((item) => {
-    const matchesCategory = activeCat === "All" || item.category === activeCat;
-    const matchesVeg = !vegOnly || item.food_type.toLowerCase() === "veg";
+    const matchesCategory =
+      activeCat === "All" || item.category === activeCat;
+
+    const matchesVeg =
+      !vegOnly || item.food_type.toLowerCase() === "veg";
+
     return matchesCategory && matchesVeg;
   });
 
-  const availableItems = menuItems.filter((item) => item.is_available).length;
+  // Statistics
+  const availableItems = menuItems.filter(
+    (item) => item.is_available
+  ).length;
+
   const vegItems = menuItems.filter(
     (item) => item.food_type.toLowerCase() === "veg"
   ).length;
+
   const nonvegItems = menuItems.filter(
     (item) => item.food_type.toLowerCase() === "non-veg"
   ).length;
 
+  // Delete menu item
   const handleDelete = async (itemId: string) => {
+    if (!activeBranchId) {
+      alert("Branch information is missing");
+      return;
+    }
+
     const confirmed = window.confirm(
       "Are you sure you want to delete this menu item?"
     );
+
     if (!confirmed) return;
+
     try {
-      await deleteMenuitem(restaurantId!, itemId);
+      await deleteMenuitem(activeBranchId, itemId);
       alert("Item removed successfully");
     } catch (error) {
       console.error("Delete menu item failed:", error);
@@ -63,41 +153,50 @@ export default function Menu() {
     }
   };
 
-  useEffect(() => {
-    if (restaurantId) {
-      fetchMenuItems(restaurantId);
-    }
-  }, [restaurantId, fetchMenuItems]);
+  /* ---------------- Monochrome styles ---------------- */
 
-  /* ---------------- Monochrome style tokens ---------------- */
   const card = "rounded-2xl border border-white/15 bg-black p-4";
+
   const focusRing =
     "focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black";
-  const primaryBtn = `rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-neutral-200 ${focusRing}`;
-  const pill = `shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${focusRing}`;
+
+  const primaryBtn =
+    `rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-neutral-200 ${focusRing}`;
+
+  const pill =
+    `shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${focusRing}`;
+
   const pillOn = "border-white bg-white text-black";
+
   const pillOff =
     "border-white/20 text-neutral-400 hover:bg-white/10 hover:text-white";
-  const action = `rounded-lg border border-white/20 px-3 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:bg-white hover:text-black ${focusRing}`;
+
+  const action =
+    `rounded-lg border border-white/20 px-3 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:bg-white hover:text-black ${focusRing}`;
 
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-7">
-        {/* Selected Restaurant Details */}
-        {selectedRestaurant && (
+
+        {/* Restaurant Details */}
+
+        {restaurantName && (
           <section className="overflow-hidden rounded-2xl border border-white/15 bg-black">
             <div className="flex flex-col sm:flex-row">
-              {/* Restaurant Image */}
 
-              {/* Restaurant Image */}
+              {/* Restaurant Image - available from owner restaurant data */}
+
               <div className="h-44 w-full shrink-0 overflow-hidden bg-neutral-900 sm:h-auto sm:w-64">
-                {getImageUrl(selectedRestaurant.image_url) ? (
+                {getImageUrl(restaurantImage) ? (
                   <img
-                    src={getImageUrl(selectedRestaurant.image_url)!}
-                    alt={selectedRestaurant.restaurant_name || "Restaurant"}
-                    className="h-full w-full object-cover "
+                    src={getImageUrl(restaurantImage)!}
+                    alt={restaurantName || "Restaurant"}
+                    className="h-full w-full object-cover"
                     onError={(e) => {
-                      console.error("Restaurant image failed:", e.currentTarget.src);
+                      console.error(
+                        "Restaurant image failed:",
+                        e.currentTarget.src
+                      );
                     }}
                   />
                 ) : (
@@ -107,75 +206,101 @@ export default function Menu() {
                 )}
               </div>
 
-
               {/* Restaurant Information */}
+
               <div className="flex flex-1 flex-col justify-center gap-3 p-5">
+
                 <div className="flex flex-wrap items-center gap-3">
                   <h2 className="text-2xl font-bold">
-                    {selectedRestaurant.restaurant_name}
+                    {restaurantName}
                   </h2>
+
                   <span
-                    className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${selectedRestaurant.is_active
-                      ? "border-white bg-white text-black"
-                      : "border-white/30 text-neutral-400"
-                      }`}
+                    className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${
+                      restaurantActive
+                        ? "border-white bg-white text-black"
+                        : "border-white/30 text-neutral-400"
+                    }`}
                   >
-                    {selectedRestaurant.is_active ? "Active" : "Inactive"}
+                    {restaurantActive ? "Active" : "Inactive"}
                   </span>
                 </div>
 
                 <p className="text-sm text-neutral-500">
-                  Branch ID: {selectedRestaurant.id}
+                  Branch ID: {restaurantBranchId}
                 </p>
 
                 <div className="grid gap-2.5 text-sm text-neutral-300 sm:grid-cols-2">
-                  <p className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 shrink-0 text-neutral-500" />
-                    {selectedRestaurant.location}
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <UtensilsCrossed className="h-4 w-4 shrink-0 text-neutral-500" />
-                    {selectedRestaurant.cuisine}
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 shrink-0 text-neutral-500" />
-                    {selectedRestaurant.phone}
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Mail className="h-4 w-4 shrink-0 text-neutral-500" />
-                    {selectedRestaurant.email}
-                  </p>
+
+                  {restaurantLocation && (
+                    <p className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 shrink-0 text-neutral-500" />
+                      {restaurantLocation}
+                    </p>
+                  )}
+
+                  {restaurantCuisine && (
+                    <p className="flex items-center gap-2">
+                      <UtensilsCrossed className="h-4 w-4 shrink-0 text-neutral-500" />
+                      {restaurantCuisine}
+                    </p>
+                  )}
+
+                  {restaurantPhone && (
+                    <p className="flex items-center gap-2">
+                      <Phone className="h-4 w-4 shrink-0 text-neutral-500" />
+                      {restaurantPhone}
+                    </p>
+                  )}
+
+                  {restaurantEmail && (
+                    <p className="flex items-center gap-2">
+                      <Mail className="h-4 w-4 shrink-0 text-neutral-500" />
+                      {restaurantEmail}
+                    </p>
+                  )}
+
                 </div>
 
-                {selectedRestaurant.fssai_reg_no && (
+                {restaurantFssai && (
                   <p className="text-xs text-neutral-500">
-                    FSSAI: {selectedRestaurant.fssai_reg_no}
+                    FSSAI: {restaurantFssai}
                   </p>
                 )}
+
               </div>
             </div>
           </section>
         )}
 
+        {/* Header */}
+
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Your menu</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight">
+              Your menu
+            </h1>
+
             <p className="text-sm text-neutral-400">
               Manage the dishes your customers see
             </p>
           </div>
+
           <button
             onClick={() => {
               setEditingItem(null);
               setShowModal(true);
             }}
             type="button"
+            disabled={!activeBranchId}
             className={`flex w-full items-center justify-center gap-2 sm:w-auto ${primaryBtn}`}
           >
             <Plus className="h-4 w-4" />
             Add item
           </button>
         </header>
+
+        {/* Statistics */}
 
         <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
@@ -185,14 +310,22 @@ export default function Menu() {
             { label: "Non-veg", value: nonvegItems },
           ].map((stat) => (
             <div key={stat.label} className={card}>
-              <p className="text-sm text-neutral-400">{stat.label}</p>
-              <p className="text-3xl font-bold">{stat.value}</p>
+              <p className="text-sm text-neutral-400">
+                {stat.label}
+              </p>
+
+              <p className="text-3xl font-bold">
+                {stat.value}
+              </p>
             </div>
           ))}
         </section>
 
+        {/* Search */}
+
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+
           <input
             type="search"
             aria-label="Search your menu"
@@ -201,6 +334,8 @@ export default function Menu() {
           />
         </div>
 
+        {/* Categories and Veg Filter */}
+
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
           {categories.map((cat) => (
             <button
@@ -208,11 +343,14 @@ export default function Menu() {
               type="button"
               onClick={() => setActiveCat(cat)}
               aria-pressed={activeCat === cat}
-              className={`${pill} ${activeCat === cat ? pillOn : pillOff}`}
+              className={`${pill} ${
+                activeCat === cat ? pillOn : pillOff
+              }`}
             >
               {cat}
             </button>
           ))}
+
           <label className="ml-auto flex shrink-0 cursor-pointer items-center gap-2 pl-3 text-sm text-neutral-300">
             <input
               type="checkbox"
@@ -224,21 +362,30 @@ export default function Menu() {
           </label>
         </div>
 
+        {/* Menu Items */}
+
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.length > 0 ? (
             filteredItems.map((item) => {
-              const isVeg = item.food_type.toLowerCase() === "veg";
+              const isVeg =
+                item.food_type.toLowerCase() === "veg";
+
               return (
                 <li key={item.id} className={card}>
+
                   <div className="flex gap-3 sm:flex-col">
+
                     {getImageUrl(item.image_url) ? (
                       <img
                         src={getImageUrl(item.image_url)!}
                         alt={item.item_name}
                         loading="lazy"
-                        className="size-24 shrink-0 rounded-xl object-cover grayscale sm:h-40 sm:w-full"
+                        className="size-24 shrink-0 rounded-xl object-cover  sm:h-40 sm:w-full"
                         onError={(e) => {
-                          console.error("Menu item image failed:", e.currentTarget.src);
+                          console.error(
+                            "Menu item image failed:",
+                            e.currentTarget.src
+                          );
                         }}
                       />
                     ) : (
@@ -248,17 +395,21 @@ export default function Menu() {
                     )}
 
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold">{item.item_name}</h3>
+                      <h3 className="font-semibold">
+                        {item.item_name}
+                      </h3>
 
                       <p className="mt-1 flex items-center gap-2 text-xs text-neutral-400">
                         {item.category}
-                        {/* Filled dot = veg, outlined dot = non-veg (no colour needed) */}
+
                         <span className="flex items-center gap-1.5 text-neutral-300">
                           <span
                             aria-hidden
-                            className={`inline-block size-2.5 rounded-full border border-white ${isVeg ? "bg-white" : "bg-transparent"
-                              }`}
+                            className={`inline-block size-2.5 rounded-full border border-white ${
+                              isVeg ? "bg-white" : "bg-transparent"
+                            }`}
                           />
+
                           {item.food_type}
                         </span>
                       </p>
@@ -275,14 +426,19 @@ export default function Menu() {
                     </div>
                   </div>
 
+                  {/* Item Actions */}
+
                   <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-3">
                     <span
-                      className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${item.is_available
-                        ? "border-white bg-white text-black"
-                        : "border-white/30 text-neutral-400"
-                        }`}
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                        item.is_available
+                          ? "border-white bg-white text-black"
+                          : "border-white/30 text-neutral-400"
+                      }`}
                     >
-                      {item.is_available ? "Available" : "Unavailable"}
+                      {item.is_available
+                        ? "Available"
+                        : "Unavailable"}
                     </span>
 
                     <div className="flex gap-2">
@@ -296,8 +452,11 @@ export default function Menu() {
                       >
                         Edit
                       </button>
+
                       <button
-                        onClick={() => handleDelete(String(item.id))}
+                        onClick={() =>
+                          handleDelete(String(item.id))
+                        }
                         type="button"
                         className={action}
                       >
@@ -305,6 +464,7 @@ export default function Menu() {
                       </button>
                     </div>
                   </div>
+
                 </li>
               );
             })
@@ -315,6 +475,8 @@ export default function Menu() {
           )}
         </ul>
       </div>
+
+      {/* Add / Edit Modal */}
 
       {showModal && (
         <AddItemModal

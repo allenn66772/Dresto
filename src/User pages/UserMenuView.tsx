@@ -1,614 +1,720 @@
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
-    MapPin,
-    Search,
-    UtensilsCrossed,
-    AlertCircle,
-    RefreshCw,
-    SlidersHorizontal,
-    ChevronDown,
-    X,
+  Search,
+  UtensilsCrossed,
+  Loader2,
+  AlertCircle,
+  RefreshCw,
+  Bell,
+  X,
+  Droplets,
+  Receipt,
+  HandHelping,
+  MoreHorizontal,
+  Send,
+  CheckCircle2,
+  Clock,
+  ChevronDown,
 } from "lucide-react";
 
 import { useCustomerSessionStore } from "../store/customerSessionStore";
-import { getUserMenuAPI, type CustomerMenuItem } from "../service/CustomerService";
+import {
+  getUserMenuAPI,
+  type CustomerMenuItem,
+} from "../service/CustomerService";
+import { createAssistanceRequest } from "../service/assistanceService";
+import type { AssistanceRequestType } from "../types/assistance.types";
 
 type FoodFilter = "all" | "veg" | "non-veg";
+type SortOrder = "default" | "low" | "high";
 
-const focusRing =
-    "focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+const allowedTypes: AssistanceRequestType[] = [
+  "water",
+  "bill",
+  "condiments",
+  "assistance",
+  "other",
+];
 
-// Food indicator
-function FoodDot({ type }: { type: FoodFilter }) {
+const assistanceOptions: {
+  value: AssistanceRequestType;
+  label: string;
+  description: string;
+  icon: typeof Droplets;
+}[] = [
+  {
+    value: "water",
+    label: "Water",
+    description: "Request drinking water",
+    icon: Droplets,
+  },
+  {
+    value: "bill",
+    label: "Bill",
+    description: "Request your bill",
+    icon: Receipt,
+  },
+  {
+    value: "condiments",
+    label: "Condiments",
+    description: "Sauces, tissues, or extras",
+    icon: MoreHorizontal,
+  },
+  {
+    value: "assistance",
+    label: "Assistance",
+    description: "Need help from our staff",
+    icon: HandHelping,
+  },
+  {
+    value: "other",
+    label: "Other",
+    description: "Make another request",
+    icon: MoreHorizontal,
+  },
+];
+
+// Resolve relative image paths against the backend server.
+const getImageUrl = (imageUrl?: string | null): string | null => {
+  if (!imageUrl?.trim()) return null;
+
+  const path = imageUrl.trim();
+  const backendUrl = import.meta.env.VITE_SERVER_URL;
+
+  if (!backendUrl) {
+    console.error("VITE_SERVER_URL is not configured");
+    return null;
+  }
+
+  try {
+    const backendOrigin = new URL(backendUrl).origin;
+
+    // Handle absolute URLs.
+    if (/^https?:\/\//i.test(path)) {
+      const parsedUrl = new URL(path);
+
+      // Replace localhost with the configured backend host.
+      if (
+        parsedUrl.hostname === "localhost" ||
+        parsedUrl.hostname === "127.0.0.1"
+      ) {
+        return `${backendOrigin}${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
+      }
+
+      return path;
+    }
+
+    // Handle relative paths such as uploads/menu/image.png
+    const normalizedPath = path
+      .replace(/\\/g, "/")
+      .replace(/^\/+/, "");
+
+    return `${backendOrigin}/${normalizedPath}`;
+  } catch (error) {
+    console.error("Invalid menu image URL:", path, error);
+    return null;
+  }
+};
+
+// Image component with a fallback when the image cannot load.
+function MenuItemImage({
+  imageUrl,
+  itemName,
+}: {
+  imageUrl?: string | null;
+  itemName: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  const resolvedUrl = getImageUrl(imageUrl);
+
+  if (!resolvedUrl || failed) {
     return (
-        <span
-            aria-label={type === "veg" ? "Veg" : "Non-veg"}
-            className={`inline-block size-3 shrink-0 rounded-full border border-white ${
-                type === "veg" ? "bg-white" : "bg-transparent"
-            }`}
-        />
+      <div className="flex aspect-[4/3] w-full items-center justify-center bg-zinc-900 text-zinc-600">
+        <UtensilsCrossed className="h-8 w-8" />
+      </div>
     );
+  }
+
+  return (
+    <div className="aspect-[4/3] w-full overflow-hidden bg-zinc-900">
+      <img
+        src={resolvedUrl}
+        alt={itemName}
+        loading="lazy"
+        className="h-full w-full object-cover transition duration-300 hover:scale-105"
+        onError={() => {
+          console.error("Menu image failed to load:", resolvedUrl);
+          setFailed(true);
+        }}
+      />
+    </div>
+  );
 }
 
-// Category formatting
-function formatCategory(category: string) {
-    return category.replace(/-/g, " ");
-}
+const UserMenuView = () => {
+  const { token } = useParams<{ token: string }>();
 
-// Food type mapping
-function getFoodFilter(
-    type: CustomerMenuItem["food_type"]
-): FoodFilter {
-    return type === "Veg" || type === "vegan"
-        ? "veg"
-        : "non-veg";
-}
+  const {
+    validateQR,
+    sessionToken,
+    loading: sessionLoading,
+    error: sessionError,
+    restaurant,
+    table,
+  } = useCustomerSessionStore();
 
-// Menu card
-function MenuCard({ item }: { item: CustomerMenuItem }) {
-    const foodType = getFoodFilter(item.food_type);
+  const [menuItems, setMenuItems] = useState<CustomerMenuItem[]>([]);
+  const [menuLoading, setMenuLoading] = useState(false);
+  const [menuError, setMenuError] = useState("");
 
+  const [search, setSearch] = useState("");
+  const [foodFilter, setFoodFilter] = useState<FoodFilter>("all");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("default");
+
+  const [showRequestSheet, setShowRequestSheet] = useState(false);
+  const [requestType, setRequestType] =
+    useState<AssistanceRequestType>("water");
+  const [requestDetails, setRequestDetails] = useState("");
+  const [requestLoading, setRequestLoading] = useState(false);
+  const [requestError, setRequestError] = useState("");
+  const [requestSuccess, setRequestSuccess] = useState("");
+
+  // Validate QR and establish customer session.
+  useEffect(() => {
+    if (!token) return;
+
+    validateQR(token);
+  }, [token, validateQR]);
+
+  // Fetch menu after session establishment.
+  const fetchMenu = useCallback(async () => {
+    if (!sessionToken || !restaurant?.branchId) return;
+
+    try {
+      setMenuLoading(true);
+      setMenuError("");
+
+      const response = await getUserMenuAPI(
+        restaurant.branchId,
+        sessionToken
+      );
+
+      setMenuItems(response.menu ?? []);
+    } catch (error) {
+      console.error("Menu fetch error:", error);
+      setMenuError("Unable to load the menu. Please try again.");
+    } finally {
+      setMenuLoading(false);
+    }
+  }, [sessionToken, restaurant?.branchId]);
+
+  useEffect(() => {
+    fetchMenu();
+  }, [fetchMenu]);
+
+  // Search, filter and sort menu.
+  const filteredMenu = useMemo(() => {
+    let result = [...menuItems];
+
+    if (search.trim()) {
+      const query = search.trim().toLowerCase();
+
+      result = result.filter(
+        (item) =>
+          item.item_name?.toLowerCase().includes(query) ||
+          item.description?.toLowerCase().includes(query) ||
+          item.category?.toLowerCase().includes(query)
+      );
+    }
+
+    if (foodFilter === "veg") {
+      result = result.filter(
+        (item) => item.food_type?.toLowerCase() === "veg"
+      );
+    }
+
+    if (foodFilter === "non-veg") {
+      result = result.filter(
+        (item) => item.food_type?.toLowerCase() === "non-veg"
+      );
+    }
+
+    if (sortOrder === "low") {
+      result.sort((a, b) => Number(a.price) - Number(b.price));
+    }
+
+    if (sortOrder === "high") {
+      result.sort((a, b) => Number(b.price) - Number(a.price));
+    }
+
+    return result;
+  }, [menuItems, search, foodFilter, sortOrder]);
+
+  // Submit customer assistance request.
+  const handleAssistanceRequest = async () => {
+    if (!sessionToken) {
+      setRequestError(
+        "Your table session is not active. Please scan the QR again."
+      );
+      return;
+    }
+
+    if (!allowedTypes.includes(requestType)) {
+      setRequestError("Please select a valid request type.");
+      return;
+    }
+
+    if (requestType === "other" && !requestDetails.trim()) {
+      setRequestError("Please describe what you need.");
+      return;
+    }
+
+    try {
+      setRequestLoading(true);
+      setRequestError("");
+      setRequestSuccess("");
+
+      await createAssistanceRequest(sessionToken, {
+        request_type: requestType,
+        details: requestDetails.trim() || undefined,
+      });
+
+      setRequestSuccess("Your request has been sent to the staff!");
+      setRequestDetails("");
+    } catch (error) {
+      console.error("Assistance request error:", error);
+      setRequestError("Unable to send your request. Please try again.");
+    } finally {
+      setRequestLoading(false);
+    }
+  };
+
+  // Session loading.
+  if (sessionLoading) {
     return (
-        <li
-            className={`flex gap-3 rounded-2xl border border-white/15 bg-black p-3 ${
-                !item.is_available ? "opacity-60" : ""
-            }`}
-        >
-            {/* Image */}
-            <div className="relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-neutral-900 text-neutral-600 sm:size-28">
-                {item.image_url ? (
-                    <img
-                        src={item.image_url}
-                        alt={item.item_name}
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                    />
-                ) : (
-                    <UtensilsCrossed className="h-8 w-8" />
-                )}
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-black text-white">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <p className="text-sm text-zinc-400">
+          Connecting to your table...
+        </p>
+      </div>
+    );
+  }
+
+  // Invalid session.
+  if (sessionError || !sessionToken) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-black p-6 text-white">
+        <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-950 p-7 text-center">
+          <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-500" />
+
+          <h2 className="text-xl font-semibold">
+            Unable to connect
+          </h2>
+
+          <p className="mt-2 text-sm text-zinc-400">
+            {sessionError || "This QR code or table session is invalid."}
+          </p>
+
+          <p className="mt-4 text-xs text-zinc-600">
+            Please scan the table QR code again or contact restaurant staff.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-black pb-28 text-white">
+
+      {/* Restaurant header */}
+      <header className="border-b border-zinc-800 bg-zinc-950">
+        <div className="mx-auto max-w-6xl px-4 py-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-zinc-800">
+              <UtensilsCrossed className="h-6 w-6 text-zinc-400" />
             </div>
 
-            {/* Details */}
-            <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-center gap-2">
-                    <FoodDot type={foodType} />
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-bold">
+                {restaurant?.name || "Restaurant Menu"}
+              </h1>
 
-                    <span className="truncate text-[11px] uppercase tracking-wide text-neutral-500">
-                        {formatCategory(item.category)}
-                    </span>
-                </div>
+              <p className="text-sm text-zinc-400">
+                {table?.tableNo ? `Table ${table.tableNo}` : "Welcome"}
+              </p>
+            </div>
+          </div>
+        </div>
+      </header>
 
-                <h3 className="mt-1 truncate text-[15px] font-semibold leading-tight">
-                    {item.item_name}
+      <main className="mx-auto max-w-6xl px-3 py-5 sm:px-5 sm:py-7">
+
+        {/* Menu heading */}
+        <div className="mb-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+            Explore
+          </p>
+
+          <h2 className="mt-1 text-3xl font-bold">
+            Our Menu
+          </h2>
+
+          <p className="mt-2 text-sm text-zinc-400">
+            Discover something delicious.
+          </p>
+        </div>
+
+        {/* Search */}
+        <div className="relative mb-4">
+          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500" />
+
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search dishes..."
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-3 pl-12 pr-4 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-zinc-500"
+          />
+        </div>
+
+        {/* Filters */}
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          {(
+            [
+              ["all", "All"],
+              ["veg", "Veg"],
+              ["non-veg", "Non-Veg"],
+            ] as [FoodFilter, string][]
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setFoodFilter(value)}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                foodFilter === value
+                  ? "bg-white text-black"
+                  : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+
+          <div className="relative ml-auto">
+            <select
+              value={sortOrder}
+              onChange={(e) =>
+                setSortOrder(e.target.value as SortOrder)
+              }
+              className="max-w-full appearance-none rounded-full border border-zinc-800 bg-zinc-950 py-2 pl-3 pr-8 text-xs text-zinc-300 outline-none sm:text-sm"
+            >
+              <option value="default">Default</option>
+              <option value="low">Price: Low to High</option>
+              <option value="high">Price: High to Low</option>
+            </select>
+
+            <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          </div>
+        </div>
+
+        {/* Menu loading */}
+        {menuLoading && (
+          <div className="flex justify-center py-16">
+            <Loader2 className="h-7 w-7 animate-spin text-zinc-400" />
+          </div>
+        )}
+
+        {/* Menu error */}
+        {!menuLoading && menuError && (
+          <div className="rounded-xl border border-red-900/50 bg-red-950/20 p-5">
+            <div className="flex items-center gap-2 text-red-400">
+              <AlertCircle className="h-5 w-5 shrink-0" />
+              <p className="text-sm">{menuError}</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={fetchMenu}
+              className="mt-4 flex items-center gap-2 text-sm text-white hover:text-zinc-300"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Try again
+            </button>
+          </div>
+        )}
+
+        {/* Menu items */}
+        {!menuLoading && !menuError && (
+          <>
+            {filteredMenu.length === 0 ? (
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 px-5 py-16 text-center">
+                <UtensilsCrossed className="mx-auto h-9 w-9 text-zinc-600" />
+
+                <h3 className="mt-4 font-semibold">
+                  No dishes found
                 </h3>
 
-                <p className="mt-0.5 line-clamp-2 text-xs text-neutral-400">
-                    {item.description || "No description available."}
+                <p className="mt-2 text-sm text-zinc-500">
+                  Try changing your search or filters.
                 </p>
+              </div>
+            ) : (
+              // Two columns on mobile, two on tablet, three on desktop.
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+                {filteredMenu.map((item) => {
+                  const isVeg =
+                    item.food_type?.toLowerCase() === "veg";
 
-                <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-                    <p className="text-base font-bold">
-                        ₹{Number(item.price).toFixed(2)}
-                    </p>
-
-                    {!item.is_available && (
-                        <span className="rounded-lg border border-white/20 px-2 py-1 text-[10px] font-semibold uppercase text-neutral-400">
-                            Unavailable
-                        </span>
-                    )}
-                </div>
-            </div>
-        </li>
-    );
-}
-
-export default function UserMenuView() {
-    const { token } = useParams<{ token: string }>();
-
-    // Customer session store
-    const validateQR = useCustomerSessionStore(
-        (state) => state.validateQR
-    );
-
-    const sessionToken = useCustomerSessionStore(
-        (state) => state.sessionToken
-    );
-
-    const sessionLoading = useCustomerSessionStore(
-        (state) => state.loading
-    );
-
-    const sessionError = useCustomerSessionStore(
-        (state) => state.error
-    );
-
-    const restaurant = useCustomerSessionStore(
-        (state) => state.restaurant
-    );
-
-    const table = useCustomerSessionStore(
-        (state) => state.table
-    );
-
-    // Component state
-    const [qrValidated, setQrValidated] = useState(false);
-
-    const [menu, setMenu] = useState<CustomerMenuItem[]>([]);
-    const [menuLoading, setMenuLoading] = useState(false);
-    const [menuError, setMenuError] = useState<string | null>(null);
-
-    const [filter, setFilter] = useState<FoodFilter>("all");
-    const [sortAsc, setSortAsc] = useState(true);
-    const [search, setSearch] = useState("");
-
-    const [showFilterDropdown, setShowFilterDropdown] = useState(false);
-
-    const lastValidatedToken = useRef<string | null>(null);
-
-    // STEP 1: Validate QR
-    useEffect(() => {
-        if (!token) return;
-
-        setQrValidated(false);
-        setMenu([]);
-        setMenuError(null);
-
-        if (lastValidatedToken.current === token) return;
-
-        lastValidatedToken.current = token;
-
-        validateQR(token)
-            .then(() => {
-                setQrValidated(true);
-            })
-            .catch(() => {
-                lastValidatedToken.current = null;
-            });
-
-    }, [token, validateQR]);
-
-    // STEP 2: Fetch restaurant menu
-    useEffect(() => {
-        if (
-            !qrValidated ||
-            !sessionToken ||
-            !restaurant?.branchId
-        ) {
-            return;
-        }
-
-        const controller = new AbortController();
-
-        const fetchMenu = async () => {
-            setMenuLoading(true);
-            setMenuError(null);
-
-            try {
-                const response = await getUserMenuAPI(
-                    String(restaurant.branchId),
-                    sessionToken
-                );
-
-                if (!response.success) {
-                    throw new Error(
-                        response.message || "Unable to fetch menu"
-                    );
-                }
-
-                if (!controller.signal.aborted) {
-                    setMenu(response.menu || []);
-                }
-
-            } catch (error: unknown) {
-                if (controller.signal.aborted) return;
-
-                const message =
-                    error instanceof Error
-                        ? error.message
-                        : "Unable to load restaurant menu";
-
-                setMenuError(message);
-
-            } finally {
-                if (!controller.signal.aborted) {
-                    setMenuLoading(false);
-                }
-            }
-        };
-
-        fetchMenu();
-
-        return () => controller.abort();
-
-    }, [qrValidated, sessionToken, restaurant?.branchId]);
-
-    // STEP 3: Search, filter and sort
-    const filteredMenu = useMemo(() => {
-        let result = [...menu];
-
-        // Food filter
-        if (filter !== "all") {
-            result = result.filter(
-                (item) => getFoodFilter(item.food_type) === filter
-            );
-        }
-
-        // Search
-        if (search.trim()) {
-            const query = search.toLowerCase();
-
-            result = result.filter(
-                (item) =>
-                    item.item_name.toLowerCase().includes(query) ||
-                    (item.description || "").toLowerCase().includes(query) ||
-                    item.category.toLowerCase().includes(query) ||
-                    item.cuisine.toLowerCase().includes(query)
-            );
-        }
-
-        // Price sorting
-        result.sort((a, b) => {
-            const difference = Number(a.price) - Number(b.price);
-            return sortAsc ? difference : -difference;
-        });
-
-        return result;
-
-    }, [menu, filter, search, sortAsc]);
-
-    // Retry QR validation
-    const handleQRRetry = async () => {
-        if (!token) return;
-
-        lastValidatedToken.current = null;
-        setQrValidated(false);
-
-        try {
-            lastValidatedToken.current = token;
-            await validateQR(token);
-            setQrValidated(true);
-        } catch {
-            lastValidatedToken.current = null;
-        }
-    };
-
-    // Retry menu fetching
-    const handleMenuRetry = async () => {
-        if (!sessionToken || !restaurant?.branchId) return;
-
-        setMenuLoading(true);
-        setMenuError(null);
-
-        try {
-            const response = await getUserMenuAPI(
-                String(restaurant.branchId),
-                sessionToken
-            );
-
-            if (!response.success) {
-                throw new Error(response.message);
-            }
-
-            setMenu(response.menu || []);
-
-        } catch (error: unknown) {
-            setMenuError(
-                error instanceof Error
-                    ? error.message
-                    : "Unable to load menu"
-            );
-        } finally {
-            setMenuLoading(false);
-        }
-    };
-
-    // Missing QR token
-    if (!token) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-black p-6 text-white">
-                <div className="text-center">
-                    <AlertCircle className="mx-auto mb-3 h-10 w-10 text-neutral-400" />
-                    <h1 className="text-xl font-bold">QR code missing</h1>
-                    <p className="mt-2 text-sm text-neutral-400">
-                        Please scan the restaurant table QR code.
-                    </p>
-                </div>
-            </div>
-        );
-    }
-
-    // QR validation loading
-    if (sessionLoading || (!qrValidated && !sessionError)) {
-        return (
-            <div className="flex min-h-screen flex-col items-center justify-center bg-black text-white">
-                <div className="mb-4 h-9 w-9 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-                <p className="text-sm text-neutral-300">
-                    Connecting to restaurant...
-                </p>
-            </div>
-        );
-    }
-
-    // QR validation error
-    if (sessionError) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-black p-6 text-white">
-                <div className="max-w-sm text-center">
-                    <AlertCircle className="mx-auto mb-3 h-10 w-10 text-neutral-400" />
-
-                    <h1 className="text-xl font-bold">
-                        Unable to access menu
-                    </h1>
-
-                    <p className="mt-2 text-sm text-neutral-400">
-                        {sessionError}
-                    </p>
-
-                    <button
-                        type="button"
-                        onClick={handleQRRetry}
-                        className={`mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-black ${focusRing}`}
+                  return (
+                    <article
+                      key={item.id}
+                      className="min-w-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 transition hover:border-zinc-700 sm:rounded-2xl"
                     >
-                        <RefreshCw className="h-4 w-4" />
-                        Try again
-                    </button>
-                </div>
+                      <MenuItemImage
+                        imageUrl={item.image_url}
+                        itemName={item.item_name}
+                      />
+
+                      <div className="p-2.5 sm:p-4">
+                        <div className="flex min-w-0 items-start justify-between gap-1.5">
+                          <div className="min-w-0">
+                            <div className="flex items-start gap-1.5">
+                              <span
+                                className={`mt-1 h-2 w-2 shrink-0 rounded-sm border ${
+                                  isVeg
+                                    ? "border-green-500 bg-green-500"
+                                    : "border-red-500 bg-red-500"
+                                }`}
+                              />
+
+                              <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-white sm:text-base">
+                                {item.item_name}
+                              </h3>
+                            </div>
+
+                            {item.category && (
+                              <p className="mt-1 truncate text-[10px] text-zinc-500 sm:text-xs">
+                                {item.category}
+                              </p>
+                            )}
+                          </div>
+
+                          <p className="shrink-0 text-xs font-bold text-white sm:text-sm">
+                            ₹{Number(item.price).toFixed(2)}
+                          </p>
+                        </div>
+
+                        {item.description && (
+                          <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400 sm:text-sm">
+                            {item.description}
+                          </p>
+                        )}
+
+                        {!item.is_available && (
+                          <p className="mt-2 text-[10px] font-semibold text-red-400 sm:text-xs">
+                            Currently unavailable
+                          </p>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        )}
+      </main>
+
+      {/* Fixed Request Service button */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-zinc-800 bg-black/95 p-3 backdrop-blur sm:p-4">
+        <div className="mx-auto max-w-6xl">
+          <button
+            type="button"
+            onClick={() => {
+              setRequestError("");
+              setRequestSuccess("");
+              setShowRequestSheet(true);
+            }}
+            className="flex w-full items-center justify-center gap-3 rounded-xl bg-white px-5 py-4 font-semibold text-black transition hover:bg-zinc-200 active:scale-[0.99]"
+          >
+            <Bell className="h-5 w-5" />
+            Request Service
+          </button>
+        </div>
+      </div>
+
+      {/* Request Service bottom sheet */}
+      {showRequestSheet && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+         <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden rounded-t-3xl border border-zinc-800 bg-zinc-950 p-5 sm:rounded-2xl">
+
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-bold">
+                  Request Service
+                </h2>
+
+                <p className="mt-1 text-sm text-zinc-400">
+                  How can our staff help you?
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowRequestSheet(false)}
+                disabled={requestLoading}
+                className="rounded-full border border-zinc-800 p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+                aria-label="Close request form"
+              >
+                <X className="h-5 w-5" />
+              </button>
             </div>
-        );
-    }
 
-    return (
-        <div className="min-h-screen bg-black text-white">
+            {requestSuccess ? (
+              <div className="py-10 text-center">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-500/10">
+                  <CheckCircle2 className="h-9 w-9 text-green-500" />
+                </div>
 
-            {/* Restaurant header */}
-            <div className="sticky top-0 z-30 border-b border-white/15 bg-black">
-                <div className="mx-auto max-w-3xl px-4 pb-3 pt-4">
+                <h3 className="mt-5 text-lg font-semibold">
+                  Request sent!
+                </h3>
 
-                    {/* Restaurant details */}
-                    <div className="flex items-center gap-3">
-                        <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-black">
-                            <UtensilsCrossed className="h-5 w-5" />
+                <p className="mt-2 text-sm text-zinc-400">
+                  {requestSuccess}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowRequestSheet(false);
+                    setRequestSuccess("");
+                  }}
+                  className="mt-6 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-black"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-3">
+                  {assistanceOptions.map((option) => {
+                    const Icon = option.icon;
+                    const selected = requestType === option.value;
+
+                    return (
+                      <button
+                        type="button"
+                        key={option.value}
+                        onClick={() => {
+                          setRequestType(option.value);
+                          setRequestError("");
+                        }}
+                        className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition ${
+                          selected
+                            ? "border-white bg-white/10"
+                            : "border-zinc-800 bg-black hover:border-zinc-600"
+                        }`}
+                      >
+                        <div
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                            selected
+                              ? "bg-white text-black"
+                              : "bg-zinc-900 text-zinc-400"
+                          }`}
+                        >
+                          <Icon className="h-5 w-5" />
                         </div>
 
                         <div className="min-w-0 flex-1">
-                            <h1 className="truncate text-lg font-bold leading-tight">
-                                {restaurant?.name || "Restaurant"}
-                            </h1>
+                          <p className="font-medium text-white">
+                            {option.label}
+                          </p>
 
-                            <p className="flex items-center gap-1 truncate text-xs text-neutral-400">
-                                <MapPin className="h-3 w-3 shrink-0" />
-                                {restaurant?.location || "Location unavailable"}
-                            </p>
-
-                            <p className="mt-1 text-xs text-neutral-500">
-                                Table {table?.tableNo || "-"}
-                            </p>
+                          <p className="mt-1 text-xs text-zinc-500">
+                            {option.description}
+                          </p>
                         </div>
-                    </div>
 
-                    {/* Search */}
-                    <div className="relative mt-3">
-                        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
-
-                        <input
-                            type="search"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            aria-label="Search the menu"
-                            placeholder="Search dishes"
-                            className="w-full rounded-xl border border-white/20 bg-black py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-neutral-500 focus:border-white focus:outline-none"
+                        <span
+                          className={`h-4 w-4 shrink-0 rounded-full border ${
+                            selected
+                              ? "border-white bg-white ring-2 ring-white ring-offset-2 ring-offset-zinc-950"
+                              : "border-zinc-600"
+                          }`}
                         />
-                    </div>
-
-                    {/* Filter and sort dropdown */}
-                    <div className="relative mt-3">
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setShowFilterDropdown((prev) => !prev)
-                            }
-                            aria-expanded={showFilterDropdown}
-                            className={`flex w-full items-center justify-between rounded-xl border border-white/20 bg-neutral-950 px-4 py-3 text-sm font-medium transition hover:bg-neutral-900 ${focusRing}`}
-                        >
-                            <span className="flex items-center gap-2">
-                                <SlidersHorizontal className="h-4 w-4" />
-                                Filter & Sort
-                            </span>
-
-                            <span className="flex items-center gap-2 text-xs text-neutral-400">
-                                {filter !== "all" ? "Filtered" : "All dishes"}
-
-                                <ChevronDown
-                                    className={`h-4 w-4 transition-transform ${
-                                        showFilterDropdown ? "rotate-180" : ""
-                                    }`}
-                                />
-                            </span>
-                        </button>
-
-                        {showFilterDropdown && (
-                            <div className="absolute left-0 right-0 z-40 mt-2 rounded-xl border border-white/15 bg-neutral-950 p-4 shadow-2xl">
-
-                                {/* Dropdown heading */}
-                                <div className="mb-4 flex items-center justify-between">
-                                    <h3 className="text-sm font-semibold">
-                                        Filter & Sort
-                                    </h3>
-
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setShowFilterDropdown(false)
-                                        }
-                                        aria-label="Close filters"
-                                        className="rounded-lg p-1 text-neutral-400 hover:bg-white/10 hover:text-white"
-                                    >
-                                        <X className="h-4 w-4" />
-                                    </button>
-                                </div>
-
-                                {/* Food type */}
-                                <div>
-                                    <label
-                                        htmlFor="food-filter"
-                                        className="mb-2 block text-xs font-semibold uppercase tracking-wide text-neutral-400"
-                                    >
-                                        Food Type
-                                    </label>
-
-                                    <select
-                                        id="food-filter"
-                                        value={filter}
-                                        onChange={(e) =>
-                                            setFilter(
-                                                e.target.value as FoodFilter
-                                            )
-                                        }
-                                        className="w-full rounded-lg border border-white/15 bg-black px-3 py-3 text-sm text-white outline-none focus:border-white"
-                                    >
-                                        <option value="all">All</option>
-                                        <option value="veg">Veg</option>
-                                        <option value="non-veg">Non-veg</option>
-                                    </select>
-                                </div>
-
-                                {/* Price sorting */}
-                                <div className="mt-4">
-                                    <label
-                                        htmlFor="price-sort"
-                                        className="mb-2 block text-xs font-semibold uppercase tracking-wide text-neutral-400"
-                                    >
-                                        Sort By
-                                    </label>
-
-                                    <select
-                                        id="price-sort"
-                                        value={sortAsc ? "asc" : "desc"}
-                                        onChange={(e) =>
-                                            setSortAsc(
-                                                e.target.value === "asc"
-                                            )
-                                        }
-                                        className="w-full rounded-lg border border-white/15 bg-black px-3 py-3 text-sm text-white outline-none focus:border-white"
-                                    >
-                                        <option value="asc">
-                                            Price: Low to High
-                                        </option>
-                                        <option value="desc">
-                                            Price: High to Low
-                                        </option>
-                                    </select>
-                                </div>
-
-                                {/* Reset and apply */}
-                                <div className="mt-5 flex gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setFilter("all");
-                                            setSortAsc(true);
-                                            setSearch("");
-                                        }}
-                                        className="flex-1 rounded-lg border border-white/20 py-2.5 text-sm font-medium text-white hover:bg-white/10"
-                                    >
-                                        Reset
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setShowFilterDropdown(false)
-                                        }
-                                        className="flex-1 rounded-lg bg-white py-2.5 text-sm font-semibold text-black hover:bg-neutral-200"
-                                    >
-                                        Apply
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </div>
-
-            {/* Menu section */}
-            <main className="mx-auto max-w-3xl px-4 pb-10 pt-4">
-
-                {/* Menu count */}
-                <div className="mb-3 flex items-center justify-between">
-                    <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-                        {filteredMenu.length} items
-                    </p>
-
-                    <p className="text-xs text-neutral-500">
-                        {menu.length} total dishes
-                    </p>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {/* Loading */}
-                {menuLoading && (
-                    <div className="flex flex-col items-center py-16 text-neutral-400">
-                        <div className="mb-3 h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-                        <p className="text-sm">Loading menu...</p>
-                    </div>
+                {requestType === "other" && (
+                  <div className="mt-5">
+                    <label
+                      htmlFor="request-details"
+                      className="mb-2 block text-sm font-medium text-zinc-300"
+                    >
+                      Describe your request
+                    </label>
+
+                    <textarea
+                      id="request-details"
+                      value={requestDetails}
+                      onChange={(e) =>
+                        setRequestDetails(e.target.value)
+                      }
+                      maxLength={500}
+                      rows={3}
+                      placeholder="Tell us what you need..."
+                      className="w-full resize-none rounded-xl border border-zinc-800 bg-black p-4 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-zinc-500"
+                    />
+
+                    <p className="mt-1 text-right text-xs text-zinc-600">
+                      {requestDetails.length}/500
+                    </p>
+                  </div>
                 )}
 
-                {/* Menu error */}
-                {!menuLoading && menuError && (
-                    <div className="rounded-2xl border border-white/15 p-6 text-center">
-                        <AlertCircle className="mx-auto mb-3 h-8 w-8 text-neutral-400" />
-
-                        <p className="font-semibold">
-                            Unable to load menu
-                        </p>
-
-                        <p className="mt-2 text-sm text-neutral-400">
-                            {menuError}
-                        </p>
-
-                        <button
-                            type="button"
-                            onClick={handleMenuRetry}
-                            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black"
-                        >
-                            <RefreshCw className="h-4 w-4" />
-                            Retry
-                        </button>
-                    </div>
+                {requestError && (
+                  <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-900/50 bg-red-950/20 p-3 text-sm text-red-400">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    {requestError}
+                  </div>
                 )}
 
-                {/* Menu items */}
-                {!menuLoading &&
-                    !menuError &&
-                    filteredMenu.length > 0 && (
-                        <ul className="grid gap-3 sm:grid-cols-2">
-                            {filteredMenu.map((item) => (
-                                <MenuCard key={item.id} item={item} />
-                            ))}
-                        </ul>
-                    )}
+                <button
+                  type="button"
+                  onClick={handleAssistanceRequest}
+                  disabled={requestLoading}
+                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-4 font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {requestLoading ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      Sending request...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-5 w-5" />
+                      Send Request
+                    </>
+                  )}
+                </button>
 
-                {/* Empty menu */}
-                {!menuLoading &&
-                    !menuError &&
-                    filteredMenu.length === 0 && (
-                        <div className="py-16 text-center">
-                            <UtensilsCrossed className="mx-auto mb-3 h-9 w-9 text-neutral-600" />
-
-                            <h2 className="font-semibold">
-                                No dishes found
-                            </h2>
-
-                            <p className="mt-2 text-sm text-neutral-500">
-                                {menu.length === 0
-                                    ? "This restaurant has not added any menu items yet."
-                                    : "Try changing your search or filters."}
-                            </p>
-                        </div>
-                    )}
-            </main>
+                <p className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-zinc-600">
+                  <Clock className="h-3.5 w-3.5" />
+                  Our staff will be notified of your request.
+                </p>
+              </>
+            )}
+          </div>
         </div>
-    );
-}
+      )}
+    </div>
+  );
+};
+
+export default UserMenuView;

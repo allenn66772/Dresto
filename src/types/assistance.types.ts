@@ -40,3 +40,14 @@ export interface UpdateAssistanceRequestResponse {
 export interface UpdateAssistanceRequestPayload {
     status: "acknowledged" | "completed" | "cancelled";
 }
+
+export interface CreateAssistanceRequestPayload {
+    request_type: AssistanceRequestType;
+    details?: string;
+}
+
+export interface CreateAssistanceRequestResponse {
+    success: boolean;
+    message: string;
+    request: AssistanceRequest;
+}

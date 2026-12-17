@@ -24,66 +24,11 @@ import { useStaffAuthStore } from "../store/staffAuthStore";
 import { useQRStore } from "../store/qrStore";
 
 /* ------------------------------------------------------------------ */
-/* Styles                                                              */
+/* Shared styles                                                       */
 /* ------------------------------------------------------------------ */
 
-const auroraStyle: React.CSSProperties = {
-    background:
-        "linear-gradient(160deg, #000000 0%, #0a0a0a 50%, #151515 100%)",
-};
-
-const glassCard: React.CSSProperties = {
-    background:
-        "linear-gradient(145deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 100%)",
-    backdropFilter: "blur(22px) saturate(140%)",
-    WebkitBackdropFilter: "blur(22px) saturate(140%)",
-    border: "1px solid rgba(255,255,255,0.16)",
-    boxShadow:
-        "0 10px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.28)",
-};
-
-const glassTile: React.CSSProperties = {
-    background: "rgba(255,255,255,0.05)",
-    backdropFilter: "blur(10px)",
-    WebkitBackdropFilter: "blur(10px)",
-    border: "1px solid rgba(255,255,255,0.12)",
-    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)",
-};
-
-const glassBright: React.CSSProperties = {
-    background:
-        "linear-gradient(135deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.08) 100%)",
-    backdropFilter: "blur(14px) saturate(160%)",
-    WebkitBackdropFilter: "blur(14px) saturate(160%)",
-    border: "1px solid rgba(255,255,255,0.55)",
-    boxShadow:
-        "0 10px 28px rgba(255,255,255,0.10), inset 0 1px 0 rgba(255,255,255,0.45)",
-};
-
-const whiteButton: React.CSSProperties = {
-    background:
-        "linear-gradient(135deg, #ffffff 0%, #e5e5e5 55%, #bdbdbd 100%)",
-    boxShadow:
-        "0 6px 18px rgba(255,255,255,0.18), inset 0 1px 0 rgba(255,255,255,0.8)",
-    border: "1px solid rgba(255,255,255,0.6)",
-};
-
-const glassModal: React.CSSProperties = {
-    ...glassCard,
-    background:
-        "linear-gradient(145deg, rgba(38,38,38,0.88) 0%, rgba(10,10,10,0.92) 100%)",
-};
-
-const alertGlass: React.CSSProperties = {
-    background: "rgba(255,255,255,0.10)",
-    border: "1px solid rgba(255,255,255,0.40)",
-};
-
 const inputClass =
-    "mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-white placeholder:text-white/35 outline-none backdrop-blur transition focus:border-white focus:ring-2 focus:ring-white/25";
-
-const focusRing =
-    "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80";
+    "mt-2 w-full rounded-xl border border-white/25 bg-black px-4 py-3 text-white placeholder:text-neutral-500 outline-none transition focus:border-white focus:ring-2 focus:ring-white/20";
 
 /* ------------------------------------------------------------------ */
 /* QR Download Warning                                                 */
@@ -116,16 +61,10 @@ const QRDownloadWarning = () => (
 /* ------------------------------------------------------------------ */
 
 const TableManagement = () => {
-    /*
-     * OWNER AUTHENTICATION
-     */
     const selectedRestaurant = useRestaurantStore(
         (state) => state.selectedRestaurant
     );
 
-    /*
-     * STAFF AUTHENTICATION
-     */
     const staff = useStaffAuthStore((state) => state.staff);
 
     const staffAuthenticated = useStaffAuthStore(
@@ -134,23 +73,14 @@ const TableManagement = () => {
 
     const isStaff = staffAuthenticated && !!staff;
 
-    /*
-     * BRANCH SELECTION
-     *
-     * Staff always uses their assigned branch.
-     * Owner uses their selected restaurant.
-     */
     const branchId = isStaff
         ? staff?.branch_id
             ? String(staff.branch_id)
             : ""
         : selectedRestaurant?.id
-            ? String(selectedRestaurant.id)
-            : "";
+          ? String(selectedRestaurant.id)
+          : "";
 
-    /*
-     * RESTAURANT INFORMATION
-     */
     const branchInfo = selectedRestaurant as
         | {
               restaurant_name?: string;
@@ -167,9 +97,8 @@ const TableManagement = () => {
         ? staff?.location ?? ""
         : branchInfo?.location ?? "";
 
-    /*
-     * TABLE STORE
-     */
+    /* TABLE STORE */
+
     const {
         tables,
         loading,
@@ -181,19 +110,12 @@ const TableManagement = () => {
         toggleAvailability,
     } = useTableStore();
 
-    /*
-     * QR STORE
-     */
-    const {
-        qrCodes,
-        generateQR,
-        regenerateQr,
-        clearQR,
-    } = useQRStore();
+    /* QR STORE */
 
-    /*
-     * LOCAL STATE
-     */
+    const { qrCodes, generateQR, regenerateQr, clearQR } = useQRStore();
+
+    /* LOCAL STATE */
+
     const [showForm, setShowForm] = useState(false);
 
     const [editingTable, setEditingTable] =
@@ -424,31 +346,17 @@ const TableManagement = () => {
 
     if (!branchId) {
         return (
-            <div
-                className="relative grid min-h-screen place-items-center overflow-hidden p-6"
-                style={auroraStyle}
-            >
-                <span
-                    aria-hidden
-                    className="pointer-events-none absolute left-1/4 top-1/4 h-80 w-80 rounded-full bg-white/10 blur-3xl"
-                />
-
-                <div
-                    className="relative rounded-3xl p-8 text-center"
-                    style={glassCard}
-                >
-                    <span
-                        className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl text-black"
-                        style={whiteButton}
-                    >
+            <div className="grid min-h-full place-items-center bg-black p-6 text-white">
+                <div className="w-full max-w-md rounded-2xl border border-white/25 bg-neutral-950 p-8 text-center">
+                    <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl border border-white/25">
                         <Armchair className="h-6 w-6" />
                     </span>
 
-                    <h2 className="text-lg font-bold text-white">
+                    <h2 className="text-lg font-bold">
                         No branch available
                     </h2>
 
-                    <p className="mt-1 max-w-sm text-sm text-white/60">
+                    <p className="mt-2 text-sm leading-relaxed text-neutral-400">
                         {isStaff
                             ? "Your staff account does not have an assigned restaurant branch."
                             : "Please select a restaurant branch to manage tables."}
@@ -502,36 +410,18 @@ const TableManagement = () => {
     /* ---------------------------------------------------------------- */
 
     return (
-        <div
-            className="relative min-h-screen overflow-hidden"
-            style={auroraStyle}
-        >
-            <span
-                aria-hidden
-                className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-white/15 blur-3xl"
-            />
-
-            <span
-                aria-hidden
-                className="pointer-events-none absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-neutral-300/10 blur-3xl"
-            />
-
-            <span
-                aria-hidden
-                className="pointer-events-none absolute bottom-0 left-1/4 h-80 w-80 rounded-full bg-white/10 blur-3xl"
-            />
-
-            <div className="relative space-y-6 p-5 text-white sm:p-7">
+        <div className="min-h-full bg-black text-white">
+            <div className="mx-auto w-full max-w-7xl space-y-7 p-5 sm:p-7 lg:p-8">
 
                 {/* Header */}
 
-                <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/30 pb-6">
                     <div>
-                        <h2 className="text-xl font-bold sm:text-2xl">
+                        <h2 className="text-2xl font-bold sm:text-3xl">
                             Table management
                         </h2>
 
-                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/60">
+                        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-400">
                             {branchName && (
                                 <span className="font-medium text-white">
                                     {branchName}
@@ -539,7 +429,7 @@ const TableManagement = () => {
                             )}
 
                             {branchLocation && (
-                                <span className="inline-flex items-center gap-1">
+                                <span className="inline-flex items-center gap-1.5">
                                     <MapPin className="h-3.5 w-3.5" />
                                     {branchLocation}
                                 </span>
@@ -554,10 +444,9 @@ const TableManagement = () => {
                     <button
                         type="button"
                         onClick={openAddForm}
-                        style={whiteButton}
-                        className={`inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-black transition hover:brightness-95 active:translate-y-px ${focusRing}`}
+                        className="inline-flex items-center gap-2 rounded-xl border border-white bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-neutral-200"
                     >
-                        <Plus className="h-4 w-4" strokeWidth={2.5} />
+                        <Plus className="h-4 w-4" />
                         Add table
                     </button>
                 </div>
@@ -568,24 +457,23 @@ const TableManagement = () => {
                     {summary.map(({ label, value, hint, Icon }) => (
                         <div
                             key={label}
-                            className="rounded-2xl p-5"
-                            style={glassCard}
+                            className="rounded-2xl border border-white/25 bg-neutral-950 p-5"
                         >
                             <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-white/70">
+                                <span className="text-sm font-medium text-neutral-300">
                                     {label}
                                 </span>
 
-                                <span className="rounded-xl bg-white/15 p-2.5 text-white">
+                                <span className="rounded-xl border border-white/20 p-2.5 text-white">
                                     <Icon className="h-4 w-4" />
                                 </span>
                             </div>
 
-                            <p className="mt-3 text-3xl font-bold text-white">
+                            <p className="mt-3 text-3xl font-bold">
                                 {value}
                             </p>
 
-                            <p className="mt-1 text-xs text-white/50">
+                            <p className="mt-1 text-xs text-neutral-500">
                                 {hint}
                             </p>
                         </div>
@@ -597,8 +485,7 @@ const TableManagement = () => {
                 {error && (
                     <p
                         role="alert"
-                        className="rounded-2xl px-4 py-3 text-sm text-white"
-                        style={alertGlass}
+                        className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
                     >
                         {error}
                     </p>
@@ -607,8 +494,7 @@ const TableManagement = () => {
                 {qrError && (
                     <div
                         role="alert"
-                        className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm text-white"
-                        style={alertGlass}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
                     >
                         <span>{qrError}</span>
 
@@ -616,6 +502,7 @@ const TableManagement = () => {
                             type="button"
                             onClick={() => setQrError("")}
                             aria-label="Dismiss QR error"
+                            className="rounded-lg p-1 transition hover:bg-red-500/20"
                         >
                             <X className="h-4 w-4" />
                         </button>
@@ -629,23 +516,13 @@ const TableManagement = () => {
                         {[0, 1, 2].map((i) => (
                             <div
                                 key={i}
-                                className="h-44 animate-pulse rounded-2xl"
-                                style={glassTile}
+                                className="h-56 animate-pulse rounded-2xl border border-white/15 bg-neutral-950"
                             />
                         ))}
                     </div>
                 ) : displayedTables.length === 0 ? (
-                    <div
-                        className="rounded-3xl p-10 text-center"
-                        style={{
-                            ...glassTile,
-                            border: "1px dashed rgba(255,255,255,0.25)",
-                        }}
-                    >
-                        <span
-                            className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl text-black"
-                            style={whiteButton}
-                        >
+                    <div className="rounded-2xl border border-dashed border-white/30 bg-neutral-950 p-10 text-center">
+                        <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl border border-white/25">
                             <Armchair className="h-6 w-6" />
                         </span>
 
@@ -653,22 +530,21 @@ const TableManagement = () => {
                             No tables yet
                         </h3>
 
-                        <p className="mt-1 text-sm text-white/60">
+                        <p className="mt-2 text-sm text-neutral-400">
                             Add your first table to get started.
                         </p>
 
                         <button
                             type="button"
                             onClick={openAddForm}
-                            className={`mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white transition hover:brightness-125 ${focusRing}`}
-                            style={glassBright}
+                            className="mt-5 inline-flex items-center gap-2 rounded-xl border border-white bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200"
                         >
                             <Plus className="h-4 w-4" />
                             Add table
                         </button>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {displayedTables.map((table) => {
                             const tableId = String(table.id);
                             const tableQR = qrCodes[tableId];
@@ -683,19 +559,15 @@ const TableManagement = () => {
                             return (
                                 <div
                                     key={table.id}
-                                    className={`rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 ${
+                                    className={`rounded-2xl border border-white/25 bg-neutral-950 p-5 transition hover:border-white/60 ${
                                         table.is_available ? "" : "opacity-75"
                                     }`}
-                                    style={glassCard}
                                 >
                                     {/* Table header */}
 
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="flex items-center gap-3">
-                                            <span
-                                                className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-base font-bold text-black"
-                                                style={whiteButton}
-                                            >
+                                            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white bg-white text-sm font-bold text-black">
                                                 {table.table_no}
                                             </span>
 
@@ -704,7 +576,7 @@ const TableManagement = () => {
                                                     Table {table.table_no}
                                                 </h3>
 
-                                                <p className="mt-0.5 inline-flex items-center gap-1 text-sm text-white/60">
+                                                <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-neutral-400">
                                                     <Users className="h-3.5 w-3.5" />
                                                     {table.occupancy}{" "}
                                                     {table.occupancy === 1
@@ -715,10 +587,10 @@ const TableManagement = () => {
                                         </div>
 
                                         <span
-                                            className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                                            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
                                                 table.is_available
-                                                    ? "border-white/25 bg-white/10 text-white"
-                                                    : "border-white/10 bg-white/5 text-white/50"
+                                                    ? "border-white/40 bg-green-500 text-black"
+                                                    : "border-white/20 bg-red-500 text-neutral-400"
                                             }`}
                                         >
                                             {table.is_available
@@ -729,21 +601,21 @@ const TableManagement = () => {
 
                                     {/* QR section */}
 
-                                    <div className="mt-5 rounded-xl border border-white/10 bg-black/20 p-3">
-                                        <div className="mb-3 flex items-center justify-between gap-2">
+                                    <div className="mt-5 rounded-xl border border-white/20 bg-black p-4">
+                                        <div className="mb-4 flex items-center justify-between gap-2">
                                             <div className="flex items-center gap-2">
-                                                <QrCode className="h-4 w-4 text-white/80" />
+                                                <QrCode className="h-4 w-4" />
                                                 <span className="text-sm font-semibold">
                                                     Table QR Code
                                                 </span>
                                             </div>
 
                                             {hasActiveQR ? (
-                                                <span className="rounded-full border border-white/20 bg-white/10 px-2 py-1 text-[10px] font-semibold text-white/80">
+                                                <span className="rounded-full border border-white/30 bg-green-500 px-2.5 py-1 text-[10px] font-semibold text-black">
                                                     Active
                                                 </span>
                                             ) : (
-                                                <span className="rounded-full border border-white/20 px-2 py-1 text-[10px] font-semibold text-white/50">
+                                                <span className="rounded-full border border-white/20 px-2.5 py-1 text-[10px] font-semibold text-neutral-400">
                                                     Not generated
                                                 </span>
                                             )}
@@ -753,7 +625,7 @@ const TableManagement = () => {
 
                                         {tableQR?.qrCode && (
                                             <>
-                                                <div className="mb-3 flex justify-center rounded-xl bg-white p-3">
+                                                <div className="mb-4 flex justify-center rounded-xl bg-white p-3">
                                                     <img
                                                         src={tableQR.qrCode}
                                                         alt={`QR code for table ${table.table_no}`}
@@ -761,14 +633,14 @@ const TableManagement = () => {
                                                     />
                                                 </div>
 
-                                                <div className="mb-3">
+                                                <div className="mb-4">
                                                     <QRDownloadWarning />
                                                 </div>
                                             </>
                                         )}
 
                                         {hasActiveQR ? (
-                                            <div className="space-y-2">
+                                            <div className="space-y-3">
                                                 {tableQR?.qrCode ? (
                                                     <div className="grid grid-cols-2 gap-2">
                                                         <button
@@ -777,7 +649,7 @@ const TableManagement = () => {
                                                                 setViewQRTable(table)
                                                             }
                                                             disabled={qrLoadingTable !== null}
-                                                            className={`flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-50 ${focusRing}`}
+                                                            className="flex items-center justify-center gap-2 rounded-xl border border-white/30 px-3 py-2.5 text-sm font-semibold transition hover:bg-white hover:text-black disabled:opacity-50"
                                                         >
                                                             <QrCode className="h-4 w-4" />
                                                             View QR
@@ -789,14 +661,14 @@ const TableManagement = () => {
                                                                 handleDownloadQR(tableId)
                                                             }
                                                             disabled={qrLoadingTable !== null}
-                                                            className={`flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:opacity-50 ${focusRing}`}
+                                                            className="flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:opacity-50"
                                                         >
                                                             <Download className="h-4 w-4" />
                                                             Download
                                                         </button>
                                                     </div>
                                                 ) : (
-                                                    <p className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs leading-relaxed text-white/60">
+                                                    <p className="rounded-xl border border-white/15 bg-neutral-950 px-3 py-3 text-xs leading-relaxed text-neutral-400">
                                                         An active QR already exists,
                                                         but its image is unavailable
                                                         in this session. Regenerate
@@ -811,19 +683,18 @@ const TableManagement = () => {
                                                         handleRegenerateQR(tableId)
                                                     }
                                                     disabled={qrLoadingTable !== null}
-                                                    className={`flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+                                                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold transition hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
                                                 >
-                                                    {isGenerating ? (
-                                                        <>
-                                                            <RefreshCw className="h-4 w-4 animate-spin" />
-                                                            Regenerating QR...
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <RefreshCw className="h-4 w-4" />
-                                                            Regenerate QR
-                                                        </>
-                                                    )}
+                                                    <RefreshCw
+                                                        className={`h-4 w-4 ${
+                                                            isGenerating
+                                                                ? "animate-spin"
+                                                                : ""
+                                                        }`}
+                                                    />
+                                                    {isGenerating
+                                                        ? "Regenerating QR..."
+                                                        : "Regenerate QR"}
                                                 </button>
                                             </div>
                                         ) : (
@@ -833,7 +704,7 @@ const TableManagement = () => {
                                                 onClick={() =>
                                                     handleGenerateQR(tableId)
                                                 }
-                                                className={`flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+                                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 {isGenerating ? (
                                                     <>
@@ -852,8 +723,8 @@ const TableManagement = () => {
 
                                     {/* Table controls */}
 
-                                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-                                        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-white/70">
+                                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/20 pt-4">
+                                        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-neutral-300">
                                             <button
                                                 type="button"
                                                 role="switch"
@@ -862,22 +733,18 @@ const TableManagement = () => {
                                                 onClick={() =>
                                                     handleToggle(table.id)
                                                 }
-                                                className={`relative h-6 w-11 shrink-0 rounded-full border transition ${focusRing} ${
+                                                className={`relative h-6 w-11 shrink-0 rounded-full border transition ${
                                                     table.is_available
                                                         ? "border-white bg-white"
-                                                        : "border-white/25 bg-white/10"
+                                                        : "border-white/30 bg-neutral-800"
                                                 }`}
                                             >
                                                 <span
-                                                    className={`absolute top-0.5 rounded-full shadow transition-all ${
+                                                    className={`absolute top-0.5 h-[18px] w-[18px] rounded-full shadow transition-all ${
                                                         table.is_available
                                                             ? "left-[22px] bg-black"
                                                             : "left-0.5 bg-white"
                                                     }`}
-                                                    style={{
-                                                        height: 18,
-                                                        width: 18,
-                                                    }}
                                                 />
                                             </button>
 
@@ -891,8 +758,7 @@ const TableManagement = () => {
                                                     openEditForm(table)
                                                 }
                                                 aria-label={`Edit table ${table.table_no}`}
-                                                className={`rounded-lg p-2 text-white/70 transition hover:bg-white/15 hover:text-white ${focusRing}`}
-                                                style={glassTile}
+                                                className="rounded-xl border border-white/25 p-2.5 text-neutral-300 transition hover:bg-white hover:text-black"
                                             >
                                                 <Pencil className="h-4 w-4" />
                                             </button>
@@ -903,8 +769,7 @@ const TableManagement = () => {
                                                     setDeleteTarget(table)
                                                 }
                                                 aria-label={`Delete table ${table.table_no}`}
-                                                className={`rounded-lg p-2 text-white/70 transition hover:bg-white/15 hover:text-white ${focusRing}`}
-                                                style={glassTile}
+                                                className="rounded-xl border border-red-500/40 p-2.5 text-red-400 transition hover:bg-red-500 hover:text-white"
                                             >
                                                 <Trash2 className="h-4 w-4" />
                                             </button>
@@ -921,7 +786,7 @@ const TableManagement = () => {
 
             {showForm && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
                     onClick={resetForm}
                 >
                     <form
@@ -930,13 +795,12 @@ const TableManagement = () => {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="table-form-title"
-                        className="w-full max-w-md space-y-5 rounded-3xl p-6"
-                        style={glassModal}
+                        className="w-full max-w-md space-y-5 rounded-2xl border border-white/25 bg-neutral-950 p-6 shadow-2xl"
                     >
                         <div className="flex items-center justify-between">
                             <h3
                                 id="table-form-title"
-                                className="text-xl font-bold text-white"
+                                className="text-xl font-bold"
                             >
                                 {editingTable ? "Edit table" : "Add table"}
                             </h3>
@@ -945,7 +809,7 @@ const TableManagement = () => {
                                 type="button"
                                 onClick={resetForm}
                                 aria-label="Close"
-                                className={`rounded-lg p-1.5 text-white/60 transition hover:bg-white/15 hover:text-white ${focusRing}`}
+                                className="rounded-xl border border-white/20 p-2 text-neutral-400 transition hover:bg-white hover:text-black"
                             >
                                 <X className="h-5 w-5" />
                             </button>
@@ -954,7 +818,7 @@ const TableManagement = () => {
                         <div>
                             <label
                                 htmlFor="table-no"
-                                className="text-sm font-medium text-white/80"
+                                className="text-sm font-medium text-neutral-300"
                             >
                                 Table number
                             </label>
@@ -973,7 +837,7 @@ const TableManagement = () => {
                         <div>
                             <label
                                 htmlFor="table-occupancy"
-                                className="text-sm font-medium text-white/80"
+                                className="text-sm font-medium text-neutral-300"
                             >
                                 Occupancy
                             </label>
@@ -995,8 +859,7 @@ const TableManagement = () => {
                         {formError && (
                             <p
                                 role="alert"
-                                className="rounded-xl px-3 py-2 text-sm text-white"
-                                style={alertGlass}
+                                className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300"
                             >
                                 {formError}
                             </p>
@@ -1006,8 +869,7 @@ const TableManagement = () => {
                             <button
                                 type="button"
                                 onClick={resetForm}
-                                className={`flex-1 rounded-xl py-3 text-sm font-semibold text-white/80 transition hover:bg-white/15 hover:text-white ${focusRing}`}
-                                style={glassTile}
+                                className="flex-1 rounded-xl border border-white/25 py-3 text-sm font-semibold transition hover:bg-white hover:text-black"
                             >
                                 Cancel
                             </button>
@@ -1015,8 +877,7 @@ const TableManagement = () => {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                style={whiteButton}
-                                className={`flex-1 rounded-xl py-3 text-sm font-semibold text-black transition hover:brightness-95 disabled:opacity-50 ${focusRing}`}
+                                className="flex-1 rounded-xl bg-white py-3 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:opacity-50"
                             >
                                 {loading
                                     ? "Saving..."
@@ -1041,13 +902,12 @@ const TableManagement = () => {
                         aria-modal="true"
                         aria-labelledby="view-qr-title"
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-sm rounded-3xl p-6 text-center"
-                        style={glassModal}
+                        className="w-full max-w-sm rounded-2xl border border-white/25 bg-neutral-950 p-6 text-center shadow-2xl"
                     >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-3">
                             <h3
                                 id="view-qr-title"
-                                className="text-lg font-bold text-white"
+                                className="text-lg font-bold"
                             >
                                 Table {viewQRTable.table_no} QR Code
                             </h3>
@@ -1056,7 +916,7 @@ const TableManagement = () => {
                                 type="button"
                                 onClick={() => setViewQRTable(null)}
                                 aria-label="Close QR preview"
-                                className="rounded-lg p-2 text-white/60 transition hover:bg-white/15 hover:text-white"
+                                className="rounded-xl border border-white/20 p-2 text-neutral-400 transition hover:bg-white hover:text-black"
                             >
                                 <X className="h-5 w-5" />
                             </button>
@@ -1064,7 +924,7 @@ const TableManagement = () => {
 
                         {qrCodes[String(viewQRTable.id)]?.qrCode ? (
                             <>
-                                <div className="mt-5 flex justify-center rounded-2xl bg-white p-5">
+                                <div className="mt-5 flex justify-center rounded-xl bg-white p-5">
                                     <img
                                         src={
                                             qrCodes[String(viewQRTable.id)]
@@ -1079,7 +939,7 @@ const TableManagement = () => {
                                     <QRDownloadWarning />
                                 </div>
 
-                                <p className="mt-3 text-sm text-white/60">
+                                <p className="mt-3 text-sm text-neutral-400">
                                     Scan this QR code to access the table service.
                                 </p>
 
@@ -1097,7 +957,7 @@ const TableManagement = () => {
                                 </button>
                             </>
                         ) : (
-                            <p className="mt-5 rounded-xl border border-white/15 bg-white/5 p-4 text-sm text-white/70">
+                            <p className="mt-5 rounded-xl border border-white/15 bg-black p-4 text-sm text-neutral-400">
                                 QR image is no longer available in this session.
                             </p>
                         )}
@@ -1105,7 +965,7 @@ const TableManagement = () => {
                         <button
                             type="button"
                             onClick={() => setViewQRTable(null)}
-                            className="mt-2 w-full rounded-xl border border-white/20 px-4 py-3 text-sm font-medium text-white transition hover:bg-white/10"
+                            className="mt-2 w-full rounded-xl border border-white/25 px-4 py-3 text-sm font-medium transition hover:bg-white hover:text-black"
                         >
                             Close
                         </button>
@@ -1117,7 +977,7 @@ const TableManagement = () => {
 
             {deleteTarget && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
                     onClick={() => setDeleteTarget(null)}
                 >
                     <div
@@ -1125,31 +985,29 @@ const TableManagement = () => {
                         aria-modal="true"
                         aria-labelledby="delete-title"
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-sm rounded-3xl p-6 text-center"
-                        style={glassModal}
+                        className="w-full max-w-sm rounded-2xl border border-white/25 bg-neutral-950 p-6 text-center shadow-2xl"
                     >
-                        <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-white">
+                        <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl border border-red-500/30 text-red-400">
                             <Trash2 className="h-5 w-5" />
                         </span>
 
                         <h3
                             id="delete-title"
-                            className="text-lg font-bold text-white"
+                            className="text-lg font-bold"
                         >
                             Delete table {deleteTarget.table_no}?
                         </h3>
 
-                        <p className="mt-1 text-sm text-white/60">
+                        <p className="mt-2 text-sm leading-relaxed text-neutral-400">
                             This table will be removed from the branch. This
                             can't be undone.
                         </p>
 
-                        <div className="mt-5 flex gap-3">
+                        <div className="mt-6 flex gap-3">
                             <button
                                 type="button"
                                 onClick={() => setDeleteTarget(null)}
-                                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold text-white/80 transition hover:bg-white/15 hover:text-white ${focusRing}`}
-                                style={glassTile}
+                                className="flex-1 rounded-xl border border-white/25 py-2.5 text-sm font-semibold transition hover:bg-white hover:text-black"
                             >
                                 Cancel
                             </button>
@@ -1157,8 +1015,7 @@ const TableManagement = () => {
                             <button
                                 type="button"
                                 onClick={confirmDelete}
-                                style={whiteButton}
-                                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold text-black transition hover:brightness-95 ${focusRing}`}
+                                className="flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-semibold text-white transition hover:bg-red-600"
                             >
                                 Delete
                             </button>
@@ -1166,7 +1023,6 @@ const TableManagement = () => {
                     </div>
                 </div>
             )}
-
         </div>
     );
 };

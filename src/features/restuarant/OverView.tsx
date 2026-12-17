@@ -282,7 +282,7 @@ function StaffOverview() {
                         {/* Tables */}
                         <button
                             type="button"
-                            onClick={() => navigate("/staff/tables")}
+                            onClick={() => navigate("/owner/tables")}
                             className="group rounded-3xl border border-white/10 bg-neutral-950 p-6 text-left transition hover:border-white/40 hover:bg-neutral-900"
                         >
                             <div className="mb-5 grid size-12 place-items-center rounded-2xl bg-white text-black">

@@ -1,4 +1,4 @@
-import { API } from "../lib/api";
+import { API, setAccessToken } from "../lib/api";
 import type { StaffLoginRequest, StaffLoginResponse } from "../types/staff.types";
 
 export const loginStaff = async (
@@ -8,6 +8,7 @@ export const loginStaff = async (
         "/staff/login",
         payload
     );
+    setAccessToken(response.data.token);
 
     return response.data;
 };
