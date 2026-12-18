@@ -9,7 +9,7 @@ export type AssistanceRequestType =
 export type AssistanceRequestStatus =
     | "pending"
     | "acknowledged"
-    | "completed"
+    | "completed" 
     | "cancelled";
 
 export interface AssistanceRequest {

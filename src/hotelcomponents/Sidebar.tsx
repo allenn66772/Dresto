@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
     LayoutDashboard,
     GitBranch,
@@ -12,6 +11,8 @@ import {
     Store,
     Users,
     Table2,
+    PanelLeftClose,
+    PanelLeftOpen,
 } from "lucide-react";
 
 import {
@@ -53,6 +54,8 @@ interface NavItem {
     roles: UserRole[];
 }
 
+const COLLAPSE_KEY = "dresto-sidebar-collapsed";
+
 export const Sidebar: React.FC<SidebarProps> = ({
     onSelectTab,
     restaurantName = "Dresto",
@@ -60,6 +63,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onLogout,
 }) => {
     const [mobileOpen, setMobileOpen] = useState(false);
+
+    // Desktop collapsed state (remembered between visits).
+    const [collapsed, setCollapsed] = useState<boolean>(() => {
+        try {
+            return localStorage.getItem(COLLAPSE_KEY) === "true";
+        } catch {
+            return false;
+        }
+    });
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(COLLAPSE_KEY, String(collapsed));
+        } catch {
+            // Storage unavailable; ignore.
+        }
+    }, [collapsed]);
 
     const navigate = useNavigate();
     const location = useLocation();
@@ -200,13 +220,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             roles: ["owner", "staff"],
         },
         {
-            id:"requests",
-            label:"Customer Requests",
-            icon:UtensilsCrossed,
-            path:"/customer/request",
-            roles:["staff"]
-
-        }
+            id: "requests",
+            label: "Customer Requests",
+            icon: UtensilsCrossed,
+            path: "/customer/request",
+            roles: ["staff"],
+        },
     ];
 
     // Filter navigation based on authenticated user's role
@@ -222,8 +241,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         setMobileOpen(false);
     };
 
-    const renderNavContent = () => (
-        <div className="flex h-full flex-col border-r border-white/15 bg-black">
+    // isCollapsed is only ever true for the desktop sidebar.
+    const renderNavContent = (isCollapsed: boolean) => (
+        <div className="flex h-159 flex-col overflow-hidden rounded-[2.5rem] border border-white/15 bg-zinc-900">
             <div className="flex min-h-0 flex-1 flex-col">
 
                 {/* Mobile close button */}
@@ -238,9 +258,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </button>
                 </div>
 
+                {/* Desktop collapse / expand toggle */}
+                <div
+                    className={`hidden shrink-0 px-3 pt-3 lg:flex ${
+                        isCollapsed ? "justify-center" : "justify-end"
+                    }`}
+                >
+                    <button
+                        type="button"
+                        onClick={() => setCollapsed((prev) => !prev)}
+                        aria-label={
+                            isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+                        }
+                        aria-expanded={!isCollapsed}
+                        title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                        className="rounded-full border border-white/20 p-2 text-neutral-300 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    >
+                        {isCollapsed ? (
+                            <PanelLeftOpen className="h-5 w-5" />
+                        ) : (
+                            <PanelLeftClose className="h-5 w-5" />
+                        )}
+                    </button>
+                </div>
+
                 {/* Navigation */}
                 <nav
-                    className="mt-4 flex-1 space-y-1 overflow-y-auto px-3 pb-3"
+                    className="mt-4 flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 pb-3"
                     aria-label="Sidebar Navigation"
                 >
                     {visibleNavItems.map((item) => {
@@ -254,32 +298,54 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 onClick={() => handleSelect(item)}
                                 disabled={!item.path}
                                 aria-current={isActive ? "page" : undefined}
-                                className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-40 ${isActive
+                                aria-label={isCollapsed ? item.label : undefined}
+                                title={isCollapsed ? item.label : undefined}
+                                className={`group relative flex w-full items-center rounded-full py-3 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-40 ${
+                                    isCollapsed
+                                        ? "justify-center px-0"
+                                        : "justify-between px-3.5"
+                                } ${
+                                    isActive
                                         ? "bg-white text-black"
-                                        : "text-neutral-400 hover:bg-white/10 hover:text-white"
-                                    }`}
+                                        : "text-white hover:bg-white/10 hover:text-white"
+                                }`}
                             >
                                 <span className="flex items-center gap-3">
                                     <Icon
-                                        className={`h-5 w-5 shrink-0 transition-colors ${isActive
+                                        className={`h-5 w-5 shrink-0 transition-colors ${
+                                            isActive
                                                 ? "text-black"
-                                                : "text-neutral-500 group-hover:text-white"
-                                            }`}
+                                                : "text-white"
+                                        }`}
                                     />
 
-                                    <span>{item.label}</span>
+                                    {!isCollapsed && (
+                                        <span className="whitespace-nowrap">
+                                            {item.label}
+                                        </span>
+                                    )}
                                 </span>
 
-                                {item.badge !== undefined && (
-                                    <span
-                                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${isActive
-                                                ? "bg-black text-white"
-                                                : "bg-white text-black"
+                                {item.badge !== undefined &&
+                                    (isCollapsed ? (
+                                        <span
+                                            className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ${
+                                                isActive
+                                                    ? "bg-black ring-white"
+                                                    : "bg-white ring-black"
                                             }`}
-                                    >
-                                        {item.badge}
-                                    </span>
-                                )}
+                                        />
+                                    ) : (
+                                        <span
+                                            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                                                isActive
+                                                    ? "bg-black text-white"
+                                                    : "bg-white text-black"
+                                            }`}
+                                        >
+                                            {item.badge}
+                                        </span>
+                                    ))}
                             </button>
                         );
                     })}
@@ -288,29 +354,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Footer */}
             <div className="shrink-0 border-t border-white/15 p-3">
-                <div className="flex items-center gap-3 overflow-hidden px-2 py-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-black">
+                <div
+                    className={`flex items-center gap-3 overflow-hidden py-3 ${
+                        isCollapsed ? "justify-center px-0" : "px-2"
+                    }`}
+                    title={isCollapsed ? displayName : undefined}
+                >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-black">
                         <Store className="h-5 w-5" />
                     </div>
 
-                    <div className="min-w-0 truncate">
-                        <p className="truncate text-sm font-semibold text-white">
-                            {displayName}
-                        </p>
+                    {!isCollapsed && (
+                        <div className="min-w-0 truncate">
+                            <p className="truncate text-sm font-semibold text-white">
+                                {displayName}
+                            </p>
 
-                        <p className="text-xs capitalize text-neutral-400">
-                            {role ?? "User"} portal
-                        </p>
-                    </div>
+                            <p className="text-xs capitalize text-neutral-400">
+                                {role ?? "User"} portal
+                            </p>
+                        </div>
+                    )}
                 </div>
 
                 <button
                     type="button"
                     onClick={onLogout}
-                    className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 px-3.5 py-3 text-sm font-medium text-white transition-colors hover:bg-white hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                    aria-label={isCollapsed ? "Log out" : undefined}
+                    title={isCollapsed ? "Log out" : undefined}
+                    className="mt-1 flex w-full items-center justify-center gap-2 rounded-full border border-white/25 px-3.5 py-3 text-sm font-medium text-white transition-colors hover:bg-white hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black bg-red-700"
                 >
                     <LogOut className="h-5 w-5 shrink-0" />
-                    <span>Log out</span>
+                    {!isCollapsed && <span>Log out</span>}
                 </button>
             </div>
         </div>
@@ -348,17 +423,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
             )}
 
-            {/* Mobile Sidebar */}
+            {/* Mobile Sidebar (always full width) */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 w-72 transform transition-transform duration-200 ease-in-out lg:hidden ${mobileOpen ? "translate-x-0" : "-translate-x-full"
-                    }`}
+                className={`fixed inset-y-3 left-3 z-50 w-72 transform transition-transform duration-200 ease-in-out lg:hidden ${
+                    mobileOpen ? "translate-x-0" : "-translate-x-[120%]"
+                }`}
             >
-                {renderNavContent()}
+                {renderNavContent(false)}
             </aside>
 
-            {/* Desktop Sidebar */}
-            <aside className="sticky top-0 hidden h-screen w-72 shrink-0 lg:block">
-                {renderNavContent()}
+            {/* Desktop Sidebar (collapsible) */}
+            <aside
+                className={`sticky top-0 hidden h-screen shrink-0 bg-black p-4 transition-[width] duration-300 ease-in-out lg:block ${
+                    collapsed ? "w-28" : "w-80"
+                }`}
+            >
+                {renderNavContent(collapsed)}
             </aside>
         </>
     );

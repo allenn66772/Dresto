@@ -155,13 +155,13 @@ export default function Menu() {
 
   /* ---------------- Monochrome styles ---------------- */
 
-  const card = "rounded-2xl border border-white/15 bg-black p-4";
+  const card = "rounded-2xl border border-white/15 bg-zinc-900 p-4";
 
   const focusRing =
     "focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
   const primaryBtn =
-    `rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-neutral-200 ${focusRing}`;
+    `rounded-xl bg-green-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-black ${focusRing}`;
 
   const pill =
     `shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${focusRing}`;
@@ -171,8 +171,8 @@ export default function Menu() {
   const pillOff =
     "border-white/20 text-neutral-400 hover:bg-white/10 hover:text-white";
 
-  const action =
-    `rounded-lg border border-white/20 px-3 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:bg-white hover:text-black ${focusRing}`;
+  
+   
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -181,7 +181,7 @@ export default function Menu() {
         {/* Restaurant Details */}
 
         {restaurantName && (
-          <section className="overflow-hidden rounded-2xl border border-white/15 bg-black">
+          <section className="overflow-hidden rounded-2xl border border-white/15 bg-zinc-900">
             <div className="flex flex-col sm:flex-row">
 
               {/* Restaurant Image - available from owner restaurant data */}
@@ -293,7 +293,7 @@ export default function Menu() {
             }}
             type="button"
             disabled={!activeBranchId}
-            className={`flex w-full items-center justify-center gap-2 sm:w-auto ${primaryBtn}`}
+            className={`flex w-full items-center  justify-center gap-2 sm:w-auto ${primaryBtn}`}
           >
             <Plus className="h-4 w-4" />
             Add item
@@ -373,7 +373,7 @@ export default function Menu() {
               return (
                 <li key={item.id} className={card}>
 
-                  <div className="flex gap-3 sm:flex-col">
+                  <div className="flex gap-3 sm:flex-col ">
 
                     {getImageUrl(item.image_url) ? (
                       <img
@@ -405,8 +405,8 @@ export default function Menu() {
                         <span className="flex items-center gap-1.5 text-neutral-300">
                           <span
                             aria-hidden
-                            className={`inline-block size-2.5 rounded-full border border-white ${
-                              isVeg ? "bg-white" : "bg-transparent"
+                            className={`inline-block size-2.5 rounded-full  ${
+                              isVeg ? "bg-green-700" : "bg-yellow-400"
                             }`}
                           />
 
@@ -430,10 +430,10 @@ export default function Menu() {
 
                   <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-3">
                     <span
-                      className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                      className={`rounded-full  px-2.5 py-0.5 text-xs font-medium ${
                         item.is_available
-                          ? "border-white bg-white text-black"
-                          : "border-white/30 text-neutral-400"
+                          ? " bg-green-700 text-white"
+                          : "bg-red-700 text-neutral-400"
                       }`}
                     >
                       {item.is_available
@@ -448,7 +448,7 @@ export default function Menu() {
                           setShowModal(true);
                         }}
                         type="button"
-                        className={action}
+                        className={`rounded-lg bg-green-700 border border-white/20 px-3 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:bg-white hover:text-black ${focusRing}`}
                       >
                         Edit
                       </button>
@@ -458,7 +458,7 @@ export default function Menu() {
                           handleDelete(String(item.id))
                         }
                         type="button"
-                        className={action}
+                        className= {`rounded-lg bg-red-700 border border-white/20 px-3 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:bg-white hover:text-black ${focusRing}`}
                       >
                         Delete
                       </button>
