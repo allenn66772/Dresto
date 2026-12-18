@@ -69,13 +69,13 @@ const RANGE_FACTOR: Record<Range, number> = {
     "This Month": 28.5,
 };
 
-const COMPARE_LABEL: Record<Range, string> = {
-    Today: "vs yesterday",
-    "This Week": "vs last week",
-    "This Month": "vs last month",
-};
+// const COMPARE_LABEL: Record<Range, string> = {
+//     Today: "vs yesterday",
+//     "This Week": "vs last week",
+//     "This Month": "vs last month",
+// };
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+// const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /* ------------------------------------------------------------------ */
 /* Adapter: API record -> view model                                   */
@@ -155,8 +155,8 @@ const toRestaurant = (raw: any): Restaurant => {
 
 const card = "rounded-3xl border border-white/10 bg-neutral-950 p-4 sm:p-6";
 const tile = "rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5";
-const iconChip = "rounded-xl bg-white/10 p-2 text-white";
-const whiteBtn = "bg-white text-black";
+// const iconChip = "rounded-xl bg-white/10 p-2 text-white";
+// const whiteBtn = "bg-white text-black";
 
 const inr = (n: number) =>
     "₹" + Math.round(n).toLocaleString("en-IN");
@@ -471,14 +471,14 @@ function OwnerOverview() {
         );
     }
 
-    const revenue = selected.dailyRevenue * factor;
-    const orders = Math.round(selected.dailyOrders * factor);
-    const avgOrder = orders > 0 ? revenue / orders : 0;
-    const maxQty = Math.max(
-        1,
-        ...selected.dishes.map((d) => d.dailyQty)
-    );
-    const growthUp = selected.growth >= 0;
+    // const revenue = selected.dailyRevenue * factor;
+    // const orders = Math.round(selected.dailyOrders * factor);
+    // const avgOrder = orders > 0 ? revenue / orders : 0;
+    // const maxQty = Math.max(
+    //     1,
+    //     ...selected.dishes.map((d) => d.dailyQty)
+    // );
+    // const growthUp = selected.growth >= 0;
 
     const pillBase =
         "rounded-full border px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-sm";
