@@ -1,12 +1,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-    IndianRupee,
-    ShoppingBag,
+    // IndianRupee,
+    // ShoppingBag,
     Star,
-    MessageSquareWarning,
-    TrendingUp,
-    TrendingDown,
+    // MessageSquareWarning,
+    // TrendingUp,
+    // TrendingDown,
     ArrowUpRight,
     Store,
     UtensilsCrossed,
