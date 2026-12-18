@@ -216,10 +216,10 @@ export default function Menu() {
                   </h2>
 
                   <span
-                    className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${
+                    className={`rounded-full  px-3 py-0.5 text-xs font-semibold ${
                       restaurantActive
-                        ? "border-white bg-white text-black"
-                        : "border-white/30 text-neutral-400"
+                        ? " bg-green-700 text-white"
+                        : "bg-red-700 text-white"
                     }`}
                   >
                     {restaurantActive ? "Active" : "Inactive"}
@@ -433,7 +433,7 @@ export default function Menu() {
                       className={`rounded-full  px-2.5 py-0.5 text-xs font-medium ${
                         item.is_available
                           ? " bg-green-700 text-white"
-                          : "bg-red-700 text-neutral-400"
+                          : "bg-red-700 text-white"
                       }`}
                     >
                       {item.is_available

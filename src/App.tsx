@@ -25,6 +25,7 @@ import Aboutus from './common/Aboutus'
 import ContactUs from './common/ContactUs'
 import HowItWorks from './common/HowItWorks'
 import CustomerRequests from './User pages/CustomerRequests'
+import PasswordRecovery from './logins/PasswordRecovery'
 
 // import AuthCard from './app/AuthCard'
 
@@ -38,6 +39,8 @@ function App() {
         <Route path='/owner/login' element={<HotelOwnerAuthCard />} />
         <Route path='/owner/register' element={<HotelOwnerAuthCard />} />
         <Route path="/staff/login" element={<StaffLogin />} />
+        <Route path="/forgot-password" element={<PasswordRecovery />} />
+        <Route path="/reset-password/:resetToken" element={<PasswordRecovery />} />
         {/* <Route path='/login' element={<AuthCard />} /> */}
         <Route path="/menu/:token" element={<UserMenuView />} />
 

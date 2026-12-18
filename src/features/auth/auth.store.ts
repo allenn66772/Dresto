@@ -14,6 +14,9 @@ import type {
     OwnerRegisterPayload,
     LoginPayload,
     VerifyOwnerOTPPayload,
+    ForgotPasswordPayload,
+    PasswordRecoveryResponse,
+    ResetPasswordPayload,
 } from "./auth.types";
 
 type AuthUser = Customer | HotelOwner | Admin;
@@ -25,12 +28,15 @@ interface AuthState {
     status: AuthStatus;
     error: string | null;
     isHydrated: boolean;
+    isPasswordRecoveryLoading: boolean;
 
     customerRegister: (payload: CustomerRegisterPayload) => Promise<void>;
     customerLogin: (payload: LoginPayload) => Promise<void>;
     ownerRegister: (payload: OwnerRegisterPayload) => Promise<void>;
-    verifyOwnerOTP:(Payload:VerifyOwnerOTPPayload)=>Promise<void>;
+    verifyOwnerOTP: (Payload: VerifyOwnerOTPPayload) => Promise<void>;
     ownerLogin: (payload: LoginPayload) => Promise<void>;
+    requestForgotPassword: (payload: ForgotPasswordPayload) => Promise<PasswordRecoveryResponse>;
+    resetForgotPassword : (token:string,payload:ResetPasswordPayload)=>Promise<PasswordRecoveryResponse>;
     adminLogin: (payload: LoginPayload) => Promise<void>;
     logout: () => void;
     clearError: () => void;
@@ -56,6 +62,7 @@ export const useAuthStore = create<AuthState>()(
             status: "unauthenticated",
             error: null,
             isHydrated: false,
+            isPasswordRecoveryLoading: false,
 
             setHydrated: (value) => set({ isHydrated: value }),
 
@@ -132,27 +139,27 @@ export const useAuthStore = create<AuthState>()(
                 }
             },
             verifyOwnerOTP: async (payload) => {
-    set({ status: "loading", error: null });
+                set({ status: "loading", error: null });
 
-    try {
-        await authApi.verifyOwnerOTP(payload);
+                try {
+                    await authApi.verifyOwnerOTP(payload);
 
-        set({
-            user: null,
-            token: null,
-            authType: null,
-            status: "unauthenticated",
-            error: null,
-        });
-    } catch (error) {
-        set({
-            status: "unauthenticated",
-            error: getErrorMessage(error),
-        });
+                    set({
+                        user: null,
+                        token: null,
+                        authType: null,
+                        status: "unauthenticated",
+                        error: null,
+                    });
+                } catch (error) {
+                    set({
+                        status: "unauthenticated",
+                        error: getErrorMessage(error),
+                    });
 
-        throw error;
-    }
-},
+                    throw error;
+                }
+            },
 
             // OWNER LOGIN
             ownerLogin: async (payload) => {
@@ -183,6 +190,43 @@ export const useAuthStore = create<AuthState>()(
                     });
                     throw error;
                 }
+            },
+            // FORGOT PASSWORD
+            // FORGOT PASSWORD
+            requestForgotPassword: async (payload) => {
+                set({
+                    isPasswordRecoveryLoading: true,
+                    error: null,
+                });
+
+                try {
+                    const response = await authApi.ownerForgotPasswordAPI(payload);
+                    return response;
+                } catch (error) {
+                    set({
+                        error: getErrorMessage(error),
+                    });
+
+                    throw error;
+                } finally {
+                    set({
+                        isPasswordRecoveryLoading: false,
+                    });
+                }
+            },
+            resetForgotPassword:async(token,payload)=>{
+                try{
+                    set({isPasswordRecoveryLoading:true,error:null})
+                    const response=await authApi.ownerResetPassowrdAPI(token,payload)
+                    return response
+                }catch(error:any){
+                    const message=error.response?.data?.message ||  "Unable to reset password"
+                    set({error:message})
+                    throw error
+                }finally{
+                    set({isPasswordRecoveryLoading:false})
+                }
+
             },
 
             // ADMIN LOGIN

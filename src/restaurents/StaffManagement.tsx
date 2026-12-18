@@ -10,10 +10,10 @@ interface CreatedStaffCredentials {
 }
 
 const orange =
-    "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30";
+    "bg-green-700 hover:bg-white hover:text-black text-white ";
 
 const card =
-    "rounded-3xl border border-white/10 bg-white/5 p-4 sm:p-6";
+    "rounded-3xl border border-white/10 bg-zinc-900 p-4 sm:p-6";
 
 const inputClass =
     "mt-1 w-full rounded-xl border border-white/10 bg-neutral-950 px-3 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none transition focus:border-orange-500";
@@ -209,7 +209,7 @@ Please keep these credentials secure.
     }
 
     return (
-        <div className="min-h-screen bg-neutral-950 text-white">
+        <div className="min-h-screen bg-black text-white ">
             <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-7">
 
                 {/* Header */}
@@ -220,7 +220,7 @@ Please keep these credentials secure.
 
                     <p className="mt-1 text-sm text-neutral-400">
                         Manage staff access for{" "}
-                        <span className="font-medium text-orange-400">
+                        <span className="font-medium text-red-500">
                             {selectedRestaurant.restaurant_name}
                         </span>.
                     </p>

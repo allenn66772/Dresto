@@ -307,7 +307,7 @@ function StaffOverview() {
                         {/* Menu */}
                         <button
                             type="button"
-                            onClick={() => navigate("/staff/menu")}
+                            onClick={() => navigate("/owner/menu/:restaurantId")}
                             className="group rounded-3xl border border-white/10 bg-neutral-950 p-6 text-left transition hover:border-white/40 hover:bg-neutral-900"
                         >
                             <div className="mb-5 grid size-12 place-items-center rounded-2xl bg-white text-black">
@@ -700,7 +700,7 @@ function OwnerOverview() {
                     )}
 
                     {/* KPI grid */}
-                    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                    {/* <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                         <div className={tile}>
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs text-neutral-400 sm:text-sm">
@@ -800,106 +800,106 @@ function OwnerOverview() {
                                     : "Nothing awaiting response"}
                             </p>
                         </div>
-                    </div>
+                    </div> */}
 
                     {/* Trend and top dishes */}
-                    <div className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
-                        <div className={tile}>
-                            <div className="mb-4">
-                                <h3 className="font-semibold">
-                                    Revenue Trend
-                                </h3>
-                                <p className="text-xs text-neutral-400">
-                                    Daily revenue, last 7 days
-                                </p>
-                            </div>
-
-                            <div className="flex h-40 items-end gap-2 sm:gap-3">
-                                {selected.trend.map((h, i) => (
-                                    <div
-                                        key={DAYS[i]}
-                                        className="flex h-full flex-1 flex-col items-center justify-end gap-2"
-                                    >
-                                        <div
-                                            className={`w-full rounded-t-lg ${
-                                                i === selected.trend.length - 1
-                                                    ? "bg-white"
-                                                    : "bg-white/25"
-                                            }`}
-                                            style={{ height: `${h}%` }}
-                                            title={inr(
-                                                (selected.dailyRevenue * h) / 100
-                                            )}
-                                        />
-                                        <span className="text-[11px] text-neutral-400">
-                                            {DAYS[i]}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className={tile}>
-                            <div className="mb-4 flex items-center justify-between">
-                                <div>
+                        {/* <div className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
+                            <div className={tile}>
+                                <div className="mb-4">
                                     <h3 className="font-semibold">
-                                        Top Selling Dishes
+                                        Revenue Trend
                                     </h3>
                                     <p className="text-xs text-neutral-400">
-                                        Most ordered · {range}
+                                        Daily revenue, last 7 days
                                     </p>
                                 </div>
 
-                                <UtensilsCrossed className="size-4 text-neutral-300" />
+                                <div className="flex h-40 items-end gap-2 sm:gap-3">
+                                    {selected.trend.map((h, i) => (
+                                        <div
+                                            key={DAYS[i]}
+                                            className="flex h-full flex-1 flex-col items-center justify-end gap-2"
+                                        >
+                                            <div
+                                                className={`w-full rounded-t-lg ${
+                                                    i === selected.trend.length - 1
+                                                        ? "bg-white"
+                                                        : "bg-white/25"
+                                                }`}
+                                                style={{ height: `${h}%` }}
+                                                title={inr(
+                                                    (selected.dailyRevenue * h) / 100
+                                                )}
+                                            />
+                                            <span className="text-[11px] text-neutral-400">
+                                                {DAYS[i]}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
 
-                            <ul className="space-y-3.5">
-                                {selected.dishes.map((d, i) => {
-                                    const qty = Math.round(d.dailyQty * factor);
+                            <div className={tile}>
+                                <div className="mb-4 flex items-center justify-between">
+                                    <div>
+                                        <h3 className="font-semibold">
+                                            Top Selling Dishes
+                                        </h3>
+                                        <p className="text-xs text-neutral-400">
+                                            Most ordered · {range}
+                                        </p>
+                                    </div>
 
-                                    return (
-                                        <li key={d.name}>
-                                            <div className="flex items-center justify-between gap-3">
-                                                <div className="flex min-w-0 items-center gap-3">
-                                                    <span
-                                                        className={`grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold ${whiteBtn}`}
-                                                    >
-                                                        {i + 1}
-                                                    </span>
+                                    <UtensilsCrossed className="size-4 text-neutral-300" />
+                                </div>
 
-                                                    <div className="min-w-0">
-                                                        <p className="truncate text-sm font-semibold">
-                                                            {d.name}
-                                                        </p>
+                                <ul className="space-y-3.5">
+                                    {selected.dishes.map((d, i) => {
+                                        const qty = Math.round(d.dailyQty * factor);
 
-                                                        <p className="text-xs text-neutral-400">
-                                                            {qty.toLocaleString("en-IN")}{" "}
-                                                            orders · {inr(d.price)}
-                                                        </p>
+                                        return (
+                                            <li key={d.name}>
+                                                <div className="flex items-center justify-between gap-3">
+                                                    <div className="flex min-w-0 items-center gap-3">
+                                                        <span
+                                                            className={`grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold ${whiteBtn}`}
+                                                        >
+                                                            {i + 1}
+                                                        </span>
+
+                                                        <div className="min-w-0">
+                                                            <p className="truncate text-sm font-semibold">
+                                                                {d.name}
+                                                            </p>
+
+                                                            <p className="text-xs text-neutral-400">
+                                                                {qty.toLocaleString("en-IN")}{" "}
+                                                                orders · {inr(d.price)}
+                                                            </p>
+                                                        </div>
                                                     </div>
+
+                                                    <span className="shrink-0 text-sm font-bold">
+                                                        {inr(qty * d.price)}
+                                                    </span>
                                                 </div>
 
-                                                <span className="shrink-0 text-sm font-bold">
-                                                    {inr(qty * d.price)}
-                                                </span>
-                                            </div>
-
-                                            <div className="ml-10 mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-                                                <div
-                                                    className="h-full rounded-full bg-white"
-                                                    style={{
-                                                        width: `${
-                                                            (d.dailyQty / maxQty) * 100
-                                                        }%`,
-                                                    }}
-                                                />
-                                            </div>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        </div>
-                    </div>
+                                                <div className="ml-10 mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+                                                    <div
+                                                        className="h-full rounded-full bg-white"
+                                                        style={{
+                                                            width: `${
+                                                                (d.dailyQty / maxQty) * 100
+                                                            }%`,
+                                                        }}
+                                                    />
+                                                </div>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </div>
+                        </div> */}
 
                     {/* Recent activity */}
                     <div className={tile}>

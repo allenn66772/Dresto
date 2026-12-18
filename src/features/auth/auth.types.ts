@@ -110,3 +110,16 @@ export interface ApiErrorResponse {
     message: string;
     code?: string;
 }
+
+export interface ForgotPasswordPayload {
+    email: string;
+}
+
+export interface ResetPasswordPayload {
+    newPassword: string;
+}
+
+export interface PasswordRecoveryResponse {
+    success: boolean;
+    message: string;
+}

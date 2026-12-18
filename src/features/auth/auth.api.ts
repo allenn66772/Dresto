@@ -14,6 +14,9 @@ import type {
     OwnerRegisterResponse,
     VerifyOwnerOTPPayload,
     VerifyOwnerOTPResponse,
+    ForgotPasswordPayload,
+    PasswordRecoveryResponse,
+    ResetPasswordPayload,
 } from "./auth.types";
 
 export const authApi = {
@@ -61,6 +64,14 @@ export const authApi = {
         );
 
         return response.data;
+    },
+    ownerForgotPasswordAPI:async(payload:ForgotPasswordPayload):Promise<PasswordRecoveryResponse>=>{
+        const response=await API.post("/forgot/password",payload)
+        return response.data
+    },
+    ownerResetPassowrdAPI:async(token:string,payload:ResetPasswordPayload):Promise<PasswordRecoveryResponse>=>{
+        const response=await API.post(`/reset/password/${token}`,payload)
+        return response.data
     },
 
     // ADMIN

@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
     ArrowLeft,
@@ -128,7 +128,7 @@ const HotelOwnerAuthCard = () => {
             if (axios.isAxiosError(err)) {
                 setError(
                     err.response?.data?.message ||
-                        "Unable to register. Please try again."
+                    "Unable to register. Please try again."
                 );
             } else if (err instanceof Error) {
                 setError(err.message);
@@ -177,7 +177,7 @@ const HotelOwnerAuthCard = () => {
             if (axios.isAxiosError(err)) {
                 setError(
                     err.response?.data?.message ||
-                        "OTP verification failed."
+                    "OTP verification failed."
                 );
             } else if (err instanceof Error) {
                 setError(err.message);
@@ -198,37 +198,37 @@ const HotelOwnerAuthCard = () => {
 
     // OWNER LOGIN
     const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+        event.preventDefault();
 
-    setError("");
-    setSuccess("");
-    setLoading(true);
+        setError("");
+        setSuccess("");
+        setLoading(true);
 
-    try {
-        const payload: LoginPayload = {
-            email: formData.email.trim().toLowerCase(),
-            password: formData.password,
-        };
+        try {
+            const payload: LoginPayload = {
+                email: formData.email.trim().toLowerCase(),
+                password: formData.password,
+            };
 
-        await ownerLogin(payload);
-        await fetchRestaurants();
+            await ownerLogin(payload);
+            await fetchRestaurants();
 
-        navigate("/overview", { replace: true });
-    } catch (err: unknown) {
-        if (axios.isAxiosError(err)) {
-            setError(
-                err.response?.data?.message ||
-                "Unable to sign in. Please try again."
-            );
-        } else if (err instanceof Error) {
-            setError(err.message);
-        } else {
-            setError("Something went wrong. Please try again.");
+            navigate("/overview", { replace: true });
+        } catch (err: unknown) {
+            if (axios.isAxiosError(err)) {
+                setError(
+                    err.response?.data?.message ||
+                    "Unable to sign in. Please try again."
+                );
+            } else if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("Something went wrong. Please try again.");
+            }
+        } finally {
+            setLoading(false);
         }
-    } finally {
-        setLoading(false);
-    }
-};
+    };
 
     const handleAuthSwitch = () => {
         setError("");
@@ -289,8 +289,8 @@ const HotelOwnerAuthCard = () => {
                                     otpStep
                                         ? "otp-brand"
                                         : isRegister
-                                          ? "register-brand"
-                                          : "login-brand"
+                                            ? "register-brand"
+                                            : "login-brand"
                                 }
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -329,8 +329,8 @@ const HotelOwnerAuthCard = () => {
                                     {otpStep
                                         ? "Verify your email address to activate your Dresto owner account."
                                         : isRegister
-                                          ? "Create your owner account and bring your restaurant operations together."
-                                          : "Your restaurant operations, branches, menu and staff — all in one place."}
+                                            ? "Create your owner account and bring your restaurant operations together."
+                                            : "Your restaurant operations, branches, menu and staff — all in one place."}
                                 </p>
                             </motion.div>
                         </AnimatePresence>
@@ -392,8 +392,8 @@ const HotelOwnerAuthCard = () => {
                                         otpStep
                                             ? "otp"
                                             : isRegister
-                                              ? "register"
-                                              : "login"
+                                                ? "register"
+                                                : "login"
                                     }
                                     initial={{ opacity: 0, x: 20 }}
                                     animate={{ opacity: 1, x: 0 }}
@@ -779,21 +779,31 @@ const HotelOwnerAuthCard = () => {
                                                             </div>
                                                         </div>
                                                     )}
+                                                    {/* FORGOT PASSWORD - LOGIN ONLY */}
+                                                    {!isRegister && (
+                                                        <div className="flex justify-end">
+                                                            <Link
+                                                                to="/forgot-password"
+                                                                className="text-xs font-medium text-neutral-400 transition hover:text-white"
+                                                            >
+                                                                Forgot password?
+                                                            </Link>
+                                                        </div>
+                                                    )}
                                                 </div>
 
                                                 {/* PASSWORD MATCH */}
                                                 {isRegister &&
                                                     formData.confirm_password.length > 0 && (
                                                         <p
-                                                            className={`text-xs ${
-                                                                formData.password ===
-                                                                formData.confirm_password
+                                                            className={`text-xs ${formData.password ===
+                                                                    formData.confirm_password
                                                                     ? "text-neutral-300"
                                                                     : "text-red-400"
-                                                            }`}
+                                                                }`}
                                                         >
                                                             {formData.password ===
-                                                            formData.confirm_password
+                                                                formData.confirm_password
                                                                 ? "Passwords match."
                                                                 : "Passwords do not match."}
                                                         </p>
@@ -808,8 +818,8 @@ const HotelOwnerAuthCard = () => {
                                                     {loading
                                                         ? "Please wait..."
                                                         : isRegister
-                                                          ? "Create account"
-                                                          : "Sign in"}
+                                                            ? "Create account"
+                                                            : "Sign in"}
 
                                                     {!loading && (
                                                         <ArrowRight className="h-4 w-4" />
