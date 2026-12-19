@@ -7,6 +7,7 @@ import {
     type SidebarTab,
 } from "../hotelcomponents/Sidebar";
 import { useRestaurantStore } from "../store/restaurant.store";
+import { useAuthStore } from "../features/auth/auth.store";
 
 
 interface HotellayoutProps {
@@ -26,6 +27,9 @@ function Hotellayout({
     complaintsCount,
     onLogout,
 }: HotellayoutProps) {
+    const token=useAuthStore((state)=>state.token)
+    const authtype=useAuthStore((state)=>state.authType)
+    const isOwnerloggedIn=Boolean(token) && authtype=="owner"
     const [internalTab, setInternalTab] =
         useState<SidebarTab>("overview");
 
@@ -56,13 +60,13 @@ function Hotellayout({
             <Header />
 
             <div className="flex flex-1 flex-col lg:flex-row">
-                <Sidebar
+               {isOwnerloggedIn && <Sidebar
                     activeTab={activeTab}
                     onSelectTab={handleSelectTab}
                     restaurantName={restaurantName}
                     complaintsCount={complaintsCount}
                     onLogout={onLogout}
-                />
+                />}
 
                 <main className="flex-1">
                     {children}

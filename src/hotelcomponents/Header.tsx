@@ -16,7 +16,7 @@ const STAFF_LINKS = [
 ];
 
 const OWNER_LINKS = [
-    { to: "/owner/dashboard", label: "Dashboard" },
+    { to: "/", label: "Home" },
     { to: "/about", label: "About Us" },
     { to: "/select-plan", label: "Subscription" },
     { to: "/contactus", label: "Contact Us" },

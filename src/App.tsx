@@ -44,9 +44,9 @@ function App() {
         {/* <Route path='/login' element={<AuthCard />} /> */}
         <Route path="/menu/:token" element={<UserMenuView />} />
 
-        <Route path='/about' element={<Aboutus />} />
-        <Route path='/contactus' element={<ContactUs />} />
-        <Route path='/how-it-works' element={<HowItWorks />} />
+        {/* <Route path='/about' element={<Aboutus />} /> */}
+        {/* <Route path='/contactus' element={<ContactUs />} /> */}
+        {/* <Route path='/how-it-works' element={<HowItWorks />} /> */}
         <Route element={<ProtectedRoute allowedRoles={["owner"]} />}>
 
         </Route>
@@ -58,7 +58,9 @@ function App() {
         <Route element={<Hotellayout><Outlet /></Hotellayout>}>
           <Route path='/select-plan' element={<Selectplan />} />
           {/* <Route path='/restaurent-profile' element={<RestaurantProfile />} /> */}
-
+          <Route path='/about' element={<Aboutus />} />
+          <Route path='/contactus' element={<ContactUs />} />
+          <Route path='/how-it-works' element={<HowItWorks />} />
           {/* <Route path="/owner/dashboard" element={<Dashboard />} /> */}
           <Route path='/reviews' element={<Reviews />} />
           <Route path="/owner/menu/:restaurantId" element={<Menu />} />

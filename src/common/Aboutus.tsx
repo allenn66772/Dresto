@@ -79,7 +79,7 @@ const Aboutus = () => {
 
             {/* Hero */}
             <section className="relative overflow-hidden border-b border-white/10">
-                <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-white/10 blur-[120px]" />
+                <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full blur-[120px]" />
                 <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-neutral-500/10 blur-[120px]" />
 
                 <div className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32 lg:py-40">

@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+
+
 /**
  * Footer: black bar matching Header and Sidebar, with the white "D" logo tile,
  * a row of links and a copyright line. Styled with Tailwind CSS.
@@ -8,10 +11,10 @@
  *  links   [{ label, href }]                    (default About, Contact, Privacy, Terms)
  */
 const defaultLinks = [
-    { label: "About", href: "#about" },
-    { label: "Contact", href: "#contact" },
-    { label: "Privacy", href: "#privacy" },
-    { label: "Terms", href: "#terms" },
+    { label: "About", to: "/about" },
+    { label: "Contact", to: "/contactus" },
+    { label: "Privacy", to: "#privacy" },
+    { label: "Terms", to: "#terms" },
 ];
 
 interface FooterProps {
@@ -23,7 +26,7 @@ interface FooterProps {
 export default function Footer({
     brand = "Dresto",
     year = new Date().getFullYear(),
-    links = defaultLinks,
+
 }: FooterProps) {
     return (
         <footer className="w-full border-t border-white/15 bg-black px-4 py-6 text-white sm:px-6 lg:px-8">
@@ -39,15 +42,12 @@ export default function Footer({
                 {/* Links */}
                 <nav aria-label="Footer">
                     <ul className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1">
-                        {links.map(({ label, href }) => (
-                            <li key={label}>
-                                <a
-                                    href={href}
-                                    className="inline-flex min-h-[40px] items-center rounded-lg px-3 text-sm font-medium text-neutral-400 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                                >
-                                    {label}
-                                </a>
-                            </li>
+                        {defaultLinks.map((link) => (
+                            <Link key={link.label} to={link.to}>
+                                <p className="inline-flex min-h-[40px] items-center rounded-lg px-3 text-sm font-medium text-neutral-400 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                                    {link.label}
+                                </p>
+                            </Link>
                         ))}
                     </ul>
                 </nav>

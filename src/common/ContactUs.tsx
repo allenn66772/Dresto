@@ -67,10 +67,10 @@ export default function ContactUs() {
                                         For onboarding, billing, and account assistance.
                                     </p>
                                     <a
-                                        href="mailto:support@dresto.in"
+                                        href="mailto:parallaxlabs.in@gmail.com"
                                         className="mt-2 inline-block text-sm font-semibold text-white underline underline-offset-4 hover:text-white/80"
                                     >
-                                        support@dresto.in
+                                        parallaxlabs.in@gmail.com
                                     </a>
                                 </div>
                             </div>
@@ -89,16 +89,16 @@ export default function ContactUs() {
                                         Speak directly with our restaurant onboarding specialists.
                                     </p>
                                     <a
-                                        href="tel:+919847012345"
+                                        href="tel:+91 90375 90357"
                                         className="mt-2 inline-block text-sm font-semibold text-white underline underline-offset-4 hover:text-white/80"
                                     >
-                                        +91 98470 12345
+                                        +91 90375 90357
                                     </a>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-white/15 bg-neutral-950 p-6">
+                        {/* <div className="rounded-2xl border border-white/15 bg-neutral-950 p-6">
                             <div className="flex items-start gap-4">
                                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-black">
                                     <MapPin className="h-5 w-5" />
@@ -116,7 +116,7 @@ export default function ContactUs() {
                                     </p>
                                 </div>
                             </div>
-                        </div>
+                        </div> */}
                     </div>
 
                     {/* Right Column: Contact Form */}
@@ -169,7 +169,7 @@ export default function ContactUs() {
                                             required
                                             value={name}
                                             onChange={(e) => setName(e.target.value)}
-                                            placeholder="Aarav Sharma"
+                                            placeholder="Enter Full Name"
                                             className="w-full rounded-xl border border-white/20 bg-black px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-white focus:outline-hidden"
                                         />
                                     </div>
@@ -187,7 +187,7 @@ export default function ContactUs() {
                                             required
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            placeholder="owner@restaurant.com"
+                                            placeholder="Enter Your Email Address"
                                             className="w-full rounded-xl border border-white/20 bg-black px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-white focus:outline-hidden"
                                         />
                                     </div>
@@ -206,7 +206,7 @@ export default function ContactUs() {
                                             type="tel"
                                             value={phone}
                                             onChange={(e) => setPhone(e.target.value)}
-                                            placeholder="+91 98470 00000"
+                                            placeholder="Enter Vaild Phone Number"
                                             className="w-full rounded-xl border border-white/20 bg-black px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-white focus:outline-hidden"
                                         />
                                     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, LoaderCircle } from "lucide-react";
 import { usePlanStore } from "../store/planStore";
 import { useSubscriptionStore } from "../store/subscriptionStore";
 
@@ -40,10 +40,37 @@ function Selectplan() {
         fetchPlans();
     }, [fetchPlans]);
 
-    if (plansLoading) {
+   if (plansLoading) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-black px-4 text-white">
-                <p className="text-sm text-neutral-400">Loading subscription plans...</p>
+            <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black px-4 text-white">
+                <span className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-white/10 blur-3xl" />
+
+                <div className="relative flex flex-col items-center">
+                    <div className="relative mb-7 flex h-20 w-20 items-center justify-center">
+                        <div className="absolute inset-0 animate-ping rounded-full border border-white/10" />
+                        <div className="absolute inset-1 rounded-full border-2 border-white/10" />
+                        <LoaderCircle className="h-10 w-10 animate-spin text-white" strokeWidth={1.5} />
+                    </div>
+
+                    <h2 className="text-lg font-semibold tracking-tight">
+                        Loading subscription plans
+                    </h2>
+
+                    <p className="mt-2 text-sm text-neutral-500">
+                        Preparing the best options for your restaurant...
+                    </p>
+
+                    {/* <div className="mt-6 h-1 w-40 overflow-hidden rounded-full bg-white/10">
+                        <div className="h-full w-1/2 animate-[loading_1.5s_ease-in-out_infinite] rounded-full bg-white" />
+                    </div>
+
+                    <style>{`
+                        @keyframes loading {
+                            0% { transform: translateX(-100%); }
+                            100% { transform: translateX(200%); }
+                        }
+                    `}</style> */}
+                </div>
             </div>
         );
     }
