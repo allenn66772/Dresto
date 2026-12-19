@@ -2,8 +2,8 @@ import { useState, type FormEvent } from "react";
 import {
     Mail,
     Phone,
-    MapPin,
-    Clock,
+    // MapPin,
+    // Clock,
     Send,
     CheckCircle2,
     Building2,
