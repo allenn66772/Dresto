@@ -16,7 +16,7 @@ interface HotellayoutProps {
     onSelectTab?: (tab: SidebarTab) => void;
     restaurantName?: string;
     complaintsCount?: number;
-    onLogout?: () => void;
+    onLogout: () => void; // Changed from optional to required
 }
 
 function Hotellayout({
@@ -65,7 +65,6 @@ function Hotellayout({
                     onSelectTab={handleSelectTab}
                     restaurantName={restaurantName}
                     complaintsCount={complaintsCount}
-                    onLogout={onLogout}
                 />}
 
                 <main className="flex-1">
