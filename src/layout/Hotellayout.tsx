@@ -16,7 +16,7 @@ interface HotellayoutProps {
     onSelectTab?: (tab: SidebarTab) => void;
     restaurantName?: string;
     complaintsCount?: number;
-    onLogout: () => void; // Changed from optional to required
+    // onLogout: () => void; // Changed from optional to required
 }
 
 function Hotellayout({
@@ -25,7 +25,7 @@ function Hotellayout({
     onSelectTab,
     restaurantName,
     complaintsCount,
-    onLogout,
+    
 }: HotellayoutProps) {
     const token=useAuthStore((state)=>state.token)
     const authtype=useAuthStore((state)=>state.authType)
