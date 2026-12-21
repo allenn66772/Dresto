@@ -6,9 +6,10 @@ import {
     Sidebar,
     type SidebarTab,
 } from "../hotelcomponents/Sidebar";
+
 import { useRestaurantStore } from "../store/restaurant.store";
 import { useAuthStore } from "../features/auth/auth.store";
-
+import { useStaffAuthStore } from "../store/staffAuthStore";
 
 interface HotellayoutProps {
     children: ReactNode;
@@ -16,7 +17,6 @@ interface HotellayoutProps {
     onSelectTab?: (tab: SidebarTab) => void;
     restaurantName?: string;
     complaintsCount?: number;
-    // onLogout: () => void; // Changed from optional to required
 }
 
 function Hotellayout({
@@ -25,16 +25,33 @@ function Hotellayout({
     onSelectTab,
     restaurantName,
     complaintsCount,
-    
 }: HotellayoutProps) {
-    const token=useAuthStore((state)=>state.token)
-    const authtype=useAuthStore((state)=>state.authType)
-    const isOwnerloggedIn=Boolean(token) && authtype=="owner"
+
+    // Owner authentication
+    const token = useAuthStore((state) => state.token);
+    const authType = useAuthStore((state) => state.authType);
+
+    const isOwnerLoggedIn =
+        Boolean(token) && authType === "owner";
+
+    // Staff authentication
+    const staff = useStaffAuthStore((state) => state.staff);
+    const staffAuthenticated = useStaffAuthStore(
+        (state) => state.isAuthenticated
+    );
+
+    const isStaffLoggedIn =
+        staffAuthenticated && Boolean(staff);
+
+    // Show sidebar for either authenticated role
+    const isLoggedIn = isOwnerLoggedIn || isStaffLoggedIn;
+
     const [internalTab, setInternalTab] =
         useState<SidebarTab>("overview");
 
     const activeTab = controlledTab ?? internalTab;
 
+    // Restaurant store
     const restaurants = useRestaurantStore(
         (state) => state.restaurants
     );
@@ -43,12 +60,16 @@ function Hotellayout({
         (state) => state.fetchRestaurants
     );
 
+    // Fetch restaurants only for owners
     useEffect(() => {
-        // Fetch only when the store has not been populated.
-        if (restaurants.length === 0) {
+        if (isOwnerLoggedIn && restaurants.length === 0) {
             fetchRestaurants();
         }
-    }, [restaurants.length, fetchRestaurants]);
+    }, [
+        isOwnerLoggedIn,
+        restaurants.length,
+        fetchRestaurants,
+    ]);
 
     const handleSelectTab = (tab: SidebarTab) => {
         setInternalTab(tab);
@@ -57,22 +78,32 @@ function Hotellayout({
 
     return (
         <div className="flex min-h-screen flex-col">
+
             <Header />
 
             <div className="flex flex-1 flex-col lg:flex-row">
-               {isOwnerloggedIn && <Sidebar
-                    activeTab={activeTab}
-                    onSelectTab={handleSelectTab}
-                    restaurantName={restaurantName}
-                    complaintsCount={complaintsCount}
-                />}
+
+                {isLoggedIn && (
+                    <Sidebar
+                        activeTab={activeTab}
+                        onSelectTab={handleSelectTab}
+                        restaurantName={
+                            isStaffLoggedIn
+                                ? staff?.restaurant_name || restaurantName
+                                : restaurantName
+                        }
+                        complaintsCount={complaintsCount}
+                    />
+                )}
 
                 <main className="flex-1">
                     {children}
                 </main>
+
             </div>
 
             <Footer />
+
         </div>
     );
 }
