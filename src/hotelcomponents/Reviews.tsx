@@ -1,158 +1,313 @@
-export default function Reviews() {
+
+import { useMemo, useState } from "react";
+import {
+    Star,
+    MessageSquare,
+    TrendingUp,
+    Filter,
+    ChevronDown,
+} from "lucide-react";
+
+const reviews = [
+    {
+        id: 1,
+        name: "Aisha Rahman",
+        initial: "A",
+        date: "2 days ago",
+        rating: 5,
+        comment:
+            "The biryani was fragrant and perfectly spiced, and the staff made us feel like family. We will definitely be back for the weekend special.",
+    },
+    {
+        id: 2,
+        name: "Rahul Menon",
+        initial: "R",
+        date: "1 week ago",
+        rating: 4,
+        comment:
+            "Great food and a warm atmosphere. Service was a little slow at peak hour, but the dessert made up for the wait.",
+    },
+    {
+        id: 3,
+        name: "Sneha Nair",
+        initial: "S",
+        date: "3 weeks ago",
+        rating: 5,
+        comment:
+            "Fresh ingredients, generous portions and beautiful plating. The seafood platter is a must-try.",
+    },
+    {
+        id: 4,
+        name: "Joseph Mathew",
+        initial: "J",
+        date: "1 month ago",
+        rating: 3,
+        comment:
+            "Tasty food overall, though the place got quite noisy. A good option for a casual family dinner.",
+    },
+];
+
+const distribution = [
+    { rating: 5, count: 92, percentage: 72 },
+    { rating: 4, count: 23, percentage: 18 },
+    { rating: 3, count: 8, percentage: 6 },
+    { rating: 2, count: 4, percentage: 3 },
+    { rating: 1, count: 1, percentage: 1 },
+];
+
+function Stars({ rating }: { rating: number }) {
     return (
-        <div className="grid gap-6 p-5 text-slate-900 sm:p-7 lg:grid-cols-[.82fr_1.18fr]">
-            {/* LEFT COLUMN */}
-            <div className="grid content-start gap-6 lg:sticky lg:top-6">
-                {/* Rating summary */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-                    <div className="flex items-end gap-4">
-                        <span className="font-[family-name:Fraunces,Georgia,serif] text-5xl font-bold leading-none text-slate-900">
-                            4.6
-                        </span>
-                        <div>
-                            <span
-                                className="text-lg tracking-tight text-amber-500"
-                                role="img"
-                                aria-label="4.6 out of 5 stars"
-                            >
-                                ★★★★★
-                            </span>
-                            <p className="mt-0.5 text-sm text-slate-500">128 reviews</p>
-                        </div>
+        <div className="flex items-center gap-0.5">
+            {Array.from({ length: 5 }).map((_, index) => (
+                <Star
+                    key={index}
+                    className={`size-3.5 ${
+                        index < rating
+                            ? "fill-amber-400 text-amber-400"
+                            : "fill-zinc-800 text-zinc-700"
+                    }`}
+                />
+            ))}
+        </div>
+    );
+}
+
+export default function Reviews() {
+    const [activeFilter, setActiveFilter] = useState("All");
+    const [sortBy, setSortBy] = useState("Recent");
+
+    const filteredReviews = useMemo(() => {
+        const result =
+            activeFilter === "All"
+                ? [...reviews]
+                : reviews.filter(
+                      (review) => review.rating === Number(activeFilter)
+                  );
+
+        if (sortBy === "Highest rated") {
+            result.sort((a, b) => b.rating - a.rating);
+        } else if (sortBy === "Lowest rated") {
+            result.sort((a, b) => a.rating - b.rating);
+        }
+
+        return result;
+    }, [activeFilter, sortBy]);
+
+    return (
+        <div className="min-h-screen bg-zinc-950 p-4 text-white sm:p-6 lg:p-8">
+            <div className="mx-auto max-w-7xl space-y-7">
+
+                {/* Header */}
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-amber-400">
+                            Customer feedback
+                        </p>
+                        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                            Reviews & Ratings
+                        </h1>
+                        <p className="mt-2 text-sm text-zinc-500">
+                            Understand what customers think about your restaurant.
+                        </p>
                     </div>
 
-                    <ul className="mt-5 grid gap-2.5">
-                        <li className="flex items-center gap-3 text-sm">
-                            <span className="w-3 font-medium text-slate-700">5</span>
-                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-                                <span className="block h-full w-[72%] rounded-full bg-amber-500" />
-                            </span>
-                            <span className="w-6 text-right text-slate-500">92</span>
-                        </li>
-                        <li className="flex items-center gap-3 text-sm">
-                            <span className="w-3 font-medium text-slate-700">4</span>
-                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-                                <span className="block h-full w-[18%] rounded-full bg-amber-500" />
-                            </span>
-                            <span className="w-6 text-right text-slate-500">23</span>
-                        </li>
-                        <li className="flex items-center gap-3 text-sm">
-                            <span className="w-3 font-medium text-slate-700">3</span>
-                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-                                <span className="block h-full w-[6%] rounded-full bg-amber-500" />
-                            </span>
-                            <span className="w-6 text-right text-slate-500">8</span>
-                        </li>
-                        <li className="flex items-center gap-3 text-sm">
-                            <span className="w-3 font-medium text-slate-700">2</span>
-                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-                                <span className="block h-full w-[3%] rounded-full bg-amber-500" />
-                            </span>
-                            <span className="w-6 text-right text-slate-500">4</span>
-                        </li>
-                        <li className="flex items-center gap-3 text-sm">
-                            <span className="w-3 font-medium text-slate-700">1</span>
-                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-                                <span className="block h-full w-[1%] rounded-full bg-amber-500" />
-                            </span>
-                            <span className="w-6 text-right text-slate-500">1</span>
-                        </li>
-                    </ul>
+                    <div className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/70 px-4 py-3">
+                        <MessageSquare className="size-4 text-amber-400" />
+                        <span className="text-sm font-medium text-zinc-300">
+                            Customer feedback
+                        </span>
+                    </div>
                 </div>
+
+                {/* Summary */}
+                <div className="grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+
+                    {/* Average rating */}
+                    <div className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-gradient-to-br from-zinc-900 to-zinc-950 p-6">
+                        <div className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-amber-500/10 blur-3xl" />
+
+                        <div className="relative">
+                            <div className="flex items-center justify-between">
+                                <p className="text-sm font-medium text-zinc-400">
+                                    Overall rating
+                                </p>
+                                <div className="grid size-10 place-items-center rounded-xl bg-amber-400/10">
+                                    <Star className="size-5 fill-amber-400 text-amber-400" />
+                                </div>
+                            </div>
+
+                            <div className="mt-7 flex items-end gap-3">
+                                <span className="text-6xl font-bold tracking-tighter">
+                                    4.6
+                                </span>
+                                <div className="pb-2">
+                                    <Stars rating={5} />
+                                    <p className="mt-1.5 text-xs text-zinc-500">
+                                        Out of 5.0
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="mt-6 flex items-center gap-2 border-t border-zinc-800 pt-5">
+                                <div className="grid size-9 place-items-center rounded-lg bg-emerald-500/10">
+                                    <TrendingUp className="size-4 text-emerald-400" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-semibold text-zinc-200">
+                                        128 reviews
+                                    </p>
+                                    <p className="text-xs text-zinc-500">
+                                        Total customer ratings
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Rating distribution */}
+                    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+                        <div className="mb-6 flex items-center justify-between">
+                            <div>
+                                <h2 className="font-semibold">
+                                    Rating distribution
+                                </h2>
+                                <p className="mt-1 text-xs text-zinc-500">
+                                    Breakdown of customer ratings
+                                </p>
+                            </div>
+                            <span className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-400">
+                                128 total
+                            </span>
+                        </div>
+
+                        <div className="space-y-4">
+                            {distribution.map((item) => (
+                                <div
+                                    key={item.rating}
+                                    className="flex items-center gap-3"
+                                >
+                                    <span className="w-3 text-sm font-medium text-zinc-300">
+                                        {item.rating}
+                                    </span>
+                                    <Star className="size-3.5 fill-amber-400 text-amber-400" />
+
+                                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-800">
+                                        <div
+                                            className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all"
+                                            style={{
+                                                width: `${item.percentage}%`,
+                                            }}
+                                        />
+                                    </div>
+
+                                    <span className="w-7 text-right text-xs tabular-nums text-zinc-500">
+                                        {item.count}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Review list */}
+                <section className="space-y-5">
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                        <div>
+                            <h2 className="text-lg font-semibold">
+                                Customer reviews
+                            </h2>
+                            <p className="mt-1 text-xs text-zinc-500">
+                                Read feedback shared by your customers.
+                            </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <Filter className="size-4 text-zinc-500" />
+                            <div className="relative">
+                                <select
+                                    value={sortBy}
+                                    onChange={(e) => setSortBy(e.target.value)}
+                                    className="appearance-none rounded-xl border border-zinc-800 bg-zinc-900 py-2.5 pl-3 pr-9 text-xs font-medium text-zinc-300 outline-none transition focus:border-amber-500"
+                                >
+                                    <option>Recent</option>
+                                    <option>Highest rated</option>
+                                    <option>Lowest rated</option>
+                                </select>
+                                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-zinc-500" />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Filters */}
+                    <div className="flex flex-wrap gap-2">
+                        {["All", "5", "4", "3", "2", "1"].map((filter) => (
+                            <button
+                                key={filter}
+                                onClick={() => setActiveFilter(filter)}
+                                className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                                    activeFilter === filter
+                                        ? "border-amber-400 bg-amber-400 text-black"
+                                        : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-600 hover:text-white"
+                                }`}
+                            >
+                                {filter === "All" ? "All reviews" : `${filter} ★`}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Reviews */}
+                    <div className="grid gap-3">
+                        {filteredReviews.length > 0 ? (
+                            filteredReviews.map((review) => (
+                                <article
+                                    key={review.id}
+                                    className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 transition hover:border-zinc-700 sm:p-6"
+                                >
+                                    <div className="flex items-start gap-3">
+                                        <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-amber-400/10 bg-amber-400/10 text-sm font-bold text-amber-300">
+                                            {review.initial}
+                                        </div>
+
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                                                <div>
+                                                    <h3 className="text-sm font-semibold text-zinc-100">
+                                                        {review.name}
+                                                    </h3>
+                                                    <p className="mt-1 text-xs text-zinc-500">
+                                                        {review.date}
+                                                    </p>
+                                                </div>
+
+                                                <div className="flex items-center gap-2">
+                                                    <Stars rating={review.rating} />
+                                                    <span className="text-xs font-semibold text-zinc-400">
+                                                        {review.rating}.0
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <p className="mt-4 text-sm leading-7 text-zinc-400">
+                                                {review.comment}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </article>
+                            ))
+                        ) : (
+                            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 px-5 py-12 text-center">
+                                <MessageSquare className="mx-auto size-8 text-zinc-600" />
+                                <p className="mt-3 text-sm font-medium text-zinc-300">
+                                    No reviews found
+                                </p>
+                                <p className="mt-1 text-xs text-zinc-500">
+                                    There are no reviews with this rating.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </section>
             </div>
-
-            {/* RIGHT COLUMN: review list */}
-            <ul className="grid content-start gap-4">
-                <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
-                    <div className="flex items-center gap-3">
-                        <span className="grid size-10 place-items-center rounded-full bg-emerald-50 font-semibold text-emerald-700">
-                            A
-                        </span>
-                        <div className="flex-1">
-                            <p className="font-semibold leading-tight text-slate-900">Aisha Rahman</p>
-                            <p className="mt-0.5 text-xs text-slate-500">2 days ago</p>
-                        </div>
-                        <span
-                            className="text-sm tracking-tight text-amber-500"
-                            role="img"
-                            aria-label="5 out of 5 stars"
-                        >
-                            ★★★★★
-                        </span>
-                    </div>
-                    <p className="mt-3.5 text-sm leading-relaxed text-slate-700">
-                        The biryani was fragrant and perfectly spiced, and the staff made us feel like family. We will
-                        definitely be back for the weekend special.
-                    </p>
-                </li>
-
-                <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
-                    <div className="flex items-center gap-3">
-                        <span className="grid size-10 place-items-center rounded-full bg-emerald-50 font-semibold text-emerald-700">
-                            R
-                        </span>
-                        <div className="flex-1">
-                            <p className="font-semibold leading-tight text-slate-900">Rahul Menon</p>
-                            <p className="mt-0.5 text-xs text-slate-500">1 week ago</p>
-                        </div>
-                        <span
-                            className="text-sm tracking-tight text-amber-500"
-                            role="img"
-                            aria-label="4 out of 5 stars"
-                        >
-                            ★★★★<span className="text-slate-200">★</span>
-                        </span>
-                    </div>
-                    <p className="mt-3.5 text-sm leading-relaxed text-slate-700">
-                        Great food and a warm atmosphere. Service was a little slow at peak hour, but the dessert made
-                        up for the wait.
-                    </p>
-                </li>
-
-                <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
-                    <div className="flex items-center gap-3">
-                        <span className="grid size-10 place-items-center rounded-full bg-emerald-50 font-semibold text-emerald-700">
-                            S
-                        </span>
-                        <div className="flex-1">
-                            <p className="font-semibold leading-tight text-slate-900">Sneha Nair</p>
-                            <p className="mt-0.5 text-xs text-slate-500">3 weeks ago</p>
-                        </div>
-                        <span
-                            className="text-sm tracking-tight text-amber-500"
-                            role="img"
-                            aria-label="5 out of 5 stars"
-                        >
-                            ★★★★★
-                        </span>
-                    </div>
-                    <p className="mt-3.5 text-sm leading-relaxed text-slate-700">
-                        Fresh ingredients, generous portions and beautiful plating. The seafood platter is a must-try.
-                    </p>
-                </li>
-
-                <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
-                    <div className="flex items-center gap-3">
-                        <span className="grid size-10 place-items-center rounded-full bg-emerald-50 font-semibold text-emerald-700">
-                            J
-                        </span>
-                        <div className="flex-1">
-                            <p className="font-semibold leading-tight text-slate-900">Joseph Mathew</p>
-                            <p className="mt-0.5 text-xs text-slate-500">1 month ago</p>
-                        </div>
-                        <span
-                            className="text-sm tracking-tight text-amber-500"
-                            role="img"
-                            aria-label="3 out of 5 stars"
-                        >
-                            ★★★<span className="text-slate-200">★★</span>
-                        </span>
-                    </div>
-                    <p className="mt-3.5 text-sm leading-relaxed text-slate-700">
-                        Tasty food overall, though the place got quite noisy. A good option for a casual family dinner.
-                    </p>
-                </li>
-            </ul>
         </div>
     );
 }

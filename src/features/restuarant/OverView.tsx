@@ -15,6 +15,7 @@ import {
     MapPin,
     Check,
     LayoutDashboard,
+    LoaderCircle,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -200,10 +201,21 @@ function StaffOverview() {
 
     if (!staff) {
         return (
-            <StateScreen
-                title="Staff session not found"
-                message="Please log in again to access your staff dashboard."
-            />
+            <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black px-4 text-white">
+                <span className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-white/10 blur-3xl" />
+
+                <div className="relative flex flex-col items-center">
+                    <div className="relative mb-7 flex h-20 w-20 items-center justify-center">
+                        <div className="absolute inset-0 animate-ping rounded-full border border-white/10" />
+                        <div className="absolute inset-1 rounded-full border-2 border-white/10" />
+                        <LoaderCircle className="h-10 w-10 animate-spin text-white" strokeWidth={1.5} />
+                    </div>
+
+                    <h2 className="text-lg font-semibold tracking-tight">
+                        Fetching Restaurants
+                    </h2>
+                    </div>
+            </div>
         );
     }
 
@@ -241,7 +253,7 @@ function StaffOverview() {
 
                             <h2 className="mt-1 text-xl font-bold">
                                 {"restaurant_name" in staff &&
-                                typeof staff.restaurant_name === "string"
+                                    typeof staff.restaurant_name === "string"
                                     ? staff.restaurant_name
                                     : "Your Restaurant"}
                             </h2>
@@ -249,7 +261,7 @@ function StaffOverview() {
                             <p className="mt-2 flex items-center gap-2 text-sm text-neutral-400">
                                 <MapPin className="size-4 shrink-0" />
                                 {"location" in staff &&
-                                typeof staff.location === "string"
+                                    typeof staff.location === "string"
                                     ? staff.location
                                     : "Location unavailable"}
                             </p>
@@ -414,10 +426,21 @@ function OwnerOverview() {
 
     if (loading && restaurants.length === 0) {
         return (
-            <StateScreen
-                title="Loading restaurants"
-                message="Fetching your outlets…"
-            />
+            <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black px-4 text-white">
+                <span className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-white/10 blur-3xl" />
+
+                <div className="relative flex flex-col items-center">
+                    <div className="relative mb-7 flex h-20 w-20 items-center justify-center">
+                        <div className="absolute inset-0 animate-ping rounded-full border border-white/10" />
+                        <div className="absolute inset-1 rounded-full border-2 border-white/10" />
+                        <LoaderCircle className="h-10 w-10 animate-spin text-white" strokeWidth={1.5} />
+                    </div>
+
+                    <h2 className="text-lg font-semibold tracking-tight">
+                        Fetching Restaurants
+                    </h2>
+                    </div>
+            </div>
         );
     }
 
@@ -516,11 +539,10 @@ function OwnerOverview() {
                                 type="button"
                                 onClick={() => setRange(r)}
                                 aria-pressed={range === r}
-                                className={`${pillBase} shrink-0 ${
-                                    range === r
+                                className={`${pillBase} shrink-0 ${range === r
                                         ? "border-white bg-white text-black"
                                         : "border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10"
-                                }`}
+                                    }`}
                             >
                                 {r}
                             </button>
@@ -583,11 +605,10 @@ function OwnerOverview() {
                                         }
                                     }}
                                     aria-pressed={isSelected}
-                                    className={`relative rounded-2xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                                        isSelected
+                                    className={`relative rounded-2xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${isSelected
                                             ? "border-white bg-white text-black"
                                             : "border-white/10 bg-white/5 hover:border-white/40"
-                                    }`}
+                                        }`}
                                 >
                                     {isSelected && (
                                         <span className="absolute right-3 top-3 grid size-5 place-items-center rounded-full bg-black text-white">
@@ -597,11 +618,10 @@ function OwnerOverview() {
 
                                     <div className="flex items-center gap-2.5 pr-6">
                                         <span
-                                            className={`grid size-9 shrink-0 place-items-center rounded-xl ${
-                                                isSelected
+                                            className={`grid size-9 shrink-0 place-items-center rounded-xl ${isSelected
                                                     ? "bg-black text-white"
                                                     : "bg-white/10"
-                                            }`}
+                                                }`}
                                         >
                                             <Store className="size-4" />
                                         </span>
@@ -612,11 +632,10 @@ function OwnerOverview() {
                                             </p>
 
                                             <p
-                                                className={`flex items-center gap-1 truncate text-xs ${
-                                                    isSelected
+                                                className={`flex items-center gap-1 truncate text-xs ${isSelected
                                                         ? "text-neutral-600"
                                                         : "text-neutral-400"
-                                                }`}
+                                                    }`}
                                             >
                                                 <MapPin className="size-3 shrink-0" />
                                                 {r.city}
@@ -631,11 +650,10 @@ function OwnerOverview() {
                                             </p>
 
                                             <p
-                                                className={`text-xs ${
-                                                    isSelected
+                                                className={`text-xs ${isSelected
                                                         ? "text-neutral-600"
                                                         : "text-neutral-400"
-                                                }`}
+                                                    }`}
                                             >
                                                 {Math.round(
                                                     r.dailyOrders * factor
@@ -803,7 +821,7 @@ function OwnerOverview() {
                     </div> */}
 
                     {/* Trend and top dishes */}
-                        {/* <div className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
+                    {/* <div className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
                             <div className={tile}>
                                 <div className="mb-4">
                                     <h3 className="font-semibold">
@@ -959,7 +977,7 @@ function OwnerOverview() {
 
 export default function OverView() {
     const user = useAuthStore((state) => state.user);
-    const staff =  useStaffAuthStore((state) => state.staff);
+    const staff = useStaffAuthStore((state) => state.staff);
 
     if (staff) {
         return <StaffOverview />;

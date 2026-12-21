@@ -42,7 +42,7 @@ interface SidebarProps {
     onSelectTab?: (tab: SidebarTab) => void;
     restaurantName?: string;
     complaintsCount?: number;
-    onLogout?: () => void;
+
 }
 
 interface NavItem {
@@ -60,9 +60,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onSelectTab,
     restaurantName = "Dresto",
     complaintsCount = 0,
-    onLogout,
+
 }) => {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const logout = useAuthStore((state) => state.logout)
+    const staffLogout=useStaffAuthStore((state)=>state.logout)
+   
 
     // Desktop collapsed state (remembered between visits).
     const [collapsed, setCollapsed] = useState<boolean>(() => {
@@ -88,6 +91,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const selectedRestaurant = useRestaurantStore(
         (state) => state.selectedRestaurant
     );
+
+    const handleLogout = () => {
+        if(isStaff){
+            staffLogout()
+            sessionStorage.removeItem("dresto-staff-auth")
+            navigate("/staff/login")
+
+        }
+
+
+        logout()
+        localStorage.removeItem("dresto-auth")
+        navigate("/owner/login")
+    }
 
     // Owner authentication store
     const owner = useAuthStore((state) => state.user);
@@ -260,9 +277,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 {/* Desktop collapse / expand toggle */}
                 <div
-                    className={`hidden shrink-0 px-3 pt-3 lg:flex ${
-                        isCollapsed ? "justify-center" : "justify-end"
-                    }`}
+                    className={`hidden shrink-0 px-3 pt-3 lg:flex ${isCollapsed ? "justify-center" : "justify-end"
+                        }`}
                 >
                     <button
                         type="button"
@@ -300,23 +316,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 aria-current={isActive ? "page" : undefined}
                                 aria-label={isCollapsed ? item.label : undefined}
                                 title={isCollapsed ? item.label : undefined}
-                                className={`group relative flex w-full items-center rounded-full py-3 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-40 ${
-                                    isCollapsed
+                                className={`group relative flex w-full items-center rounded-full py-3 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-40 ${isCollapsed
                                         ? "justify-center px-0"
                                         : "justify-between px-3.5"
-                                } ${
-                                    isActive
+                                    } ${isActive
                                         ? "bg-white text-black"
                                         : "text-white hover:bg-white/10 hover:text-white"
-                                }`}
+                                    }`}
                             >
                                 <span className="flex items-center gap-3">
                                     <Icon
-                                        className={`h-5 w-5 shrink-0 transition-colors ${
-                                            isActive
+                                        className={`h-5 w-5 shrink-0 transition-colors ${isActive
                                                 ? "text-black"
                                                 : "text-white"
-                                        }`}
+                                            }`}
                                     />
 
                                     {!isCollapsed && (
@@ -329,19 +342,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 {item.badge !== undefined &&
                                     (isCollapsed ? (
                                         <span
-                                            className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ${
-                                                isActive
+                                            className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ${isActive
                                                     ? "bg-black ring-white"
                                                     : "bg-white ring-black"
-                                            }`}
+                                                }`}
                                         />
                                     ) : (
                                         <span
-                                            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                                                isActive
+                                            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${isActive
                                                     ? "bg-black text-white"
                                                     : "bg-white text-black"
-                                            }`}
+                                                }`}
                                         >
                                             {item.badge}
                                         </span>
@@ -355,9 +366,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {/* Footer */}
             <div className="shrink-0 border-t border-white/15 p-3">
                 <div
-                    className={`flex items-center gap-3 overflow-hidden py-3 ${
-                        isCollapsed ? "justify-center px-0" : "px-2"
-                    }`}
+                    className={`flex items-center gap-3 overflow-hidden py-3 ${isCollapsed ? "justify-center px-0" : "px-2"
+                        }`}
                     title={isCollapsed ? displayName : undefined}
                 >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-black">
@@ -379,7 +389,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 <button
                     type="button"
-                    onClick={onLogout}
+                    onClick={handleLogout}
                     aria-label={isCollapsed ? "Log out" : undefined}
                     title={isCollapsed ? "Log out" : undefined}
                     className="mt-1 flex w-full items-center justify-center gap-2 rounded-full border border-white/25 px-3.5 py-3 text-sm font-medium text-white transition-colors hover:bg-white hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black bg-red-700"
@@ -425,18 +435,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Mobile Sidebar (always full width) */}
             <aside
-                className={`fixed inset-y-3 left-3 z-50 w-72 transform transition-transform duration-200 ease-in-out lg:hidden ${
-                    mobileOpen ? "translate-x-0" : "-translate-x-[120%]"
-                }`}
+                className={`fixed inset-y-3 left-3 z-50 w-72 transform transition-transform duration-200 ease-in-out lg:hidden ${mobileOpen ? "translate-x-0" : "-translate-x-[120%]"
+                    }`}
             >
                 {renderNavContent(false)}
             </aside>
 
             {/* Desktop Sidebar (collapsible) */}
             <aside
-                className={`sticky top-0 hidden h-screen shrink-0 bg-black p-4 transition-[width] duration-300 ease-in-out lg:block ${
-                    collapsed ? "w-28" : "w-80"
-                }`}
+                className={`sticky top-0 hidden h-screen shrink-0 bg-black p-4 transition-[width] duration-300 ease-in-out lg:block ${collapsed ? "w-28" : "w-80"
+                    }`}
             >
                 {renderNavContent(collapsed)}
             </aside>
