@@ -77,7 +77,7 @@ function Header() {
             ? user.email
             : undefined;
 
-    // const links = isStaff ? STAFF_LINKS : OWNER_LINKS;
+    const links = isStaff ? STAFF_LINKS : visibleLinks;
 
     // Close dropdown on outside click.
     useEffect(() => {
@@ -162,7 +162,7 @@ function Header() {
 
                     {/* Navigation */}
                     <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
-                        {visibleLinks.map((link) => (
+                        {links.map((link) => (
                             <NavLink
                                 key={link.label}
                                 to={link.to}
