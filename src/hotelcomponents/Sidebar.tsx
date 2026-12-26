@@ -221,7 +221,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             label: "Staff",
             icon: Users,
             path: "/owner/staff",
-            roles: ["owner"],
+            roles: ["owner","staff"],
         },
         {
             id: "menu",

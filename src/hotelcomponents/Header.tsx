@@ -16,7 +16,7 @@ const STAFF_LINKS = [
 ];
 
 const OWNER_LINKS = [
-    { to: "/", label: "Home" },
+    { to: "/overview", label: "Dashboard", requiresAuth:true },
     { to: "/about", label: "About Us" },
     { to: "/select-plan", label: "Subscription" },
     { to: "/contactus", label: "Contact Us" },
@@ -55,6 +55,8 @@ function Header() {
     // Staff takes priority if a staff session is active.
     const isStaff = isStaffLoggedIn;
 
+    const visibleLinks=OWNER_LINKS.filter((link)=>!link.requiresAuth || user)
+
     // Resolve display information.
     const displayName = isStaff
         ? staff?.username || "Staff"
@@ -75,7 +77,7 @@ function Header() {
             ? user.email
             : undefined;
 
-    const links = isStaff ? STAFF_LINKS : OWNER_LINKS;
+    // const links = isStaff ? STAFF_LINKS : OWNER_LINKS;
 
     // Close dropdown on outside click.
     useEffect(() => {
@@ -149,7 +151,7 @@ function Header() {
                         to="/"
                         className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-3 ${ELASTIC}`}
                     >
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-base font-bold text-black">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-700  text-base font-bold text-black">
                             D
                         </div>
 
@@ -160,7 +162,7 @@ function Header() {
 
                     {/* Navigation */}
                     <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
-                        {links.map((link) => (
+                        {visibleLinks.map((link) => (
                             <NavLink
                                 key={link.label}
                                 to={link.to}
@@ -189,7 +191,7 @@ function Header() {
                                     aria-label="User profile menu"
                                     className={`flex items-center gap-2 rounded-full border border-white/20 p-1 pr-2.5 text-sm font-medium text-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${ELASTIC}`}
                                 >
-                                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black">
+                                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-700 text-black">
                                         <User className="h-4 w-4" />
                                     </span>
 
