@@ -145,7 +145,7 @@ function Selectplan() {
                                 <div className="mb-6 border-y border-white/15 py-5">
                                     <div className="flex flex-wrap items-baseline gap-1">
                                         <span className="text-4xl font-bold tracking-tight">
-                                            {plan.currency} {plan.amount}
+                                            {plan.currency} {(plan.amount/100).toFixed(2)}
                                         </span>
                                         <span className="text-sm text-neutral-400">
                                             / {plan.billing_cycle}
