@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { QRValidationResponse } from "../types/qr.types";
 import { validateQrAPI } from "../service/CustomerService";
+import { setCustomerSessionToken } from "../lib/api";
 
 
 interface CustomerSessionState {
@@ -60,6 +61,7 @@ export const useCustomerSessionStore =
                             loading: false,
                             error: null,
                         });
+                        setCustomerSessionToken(response.sessionToken);
                     } catch (error: unknown) {
                         const message =
                             error instanceof Error
@@ -85,11 +87,15 @@ export const useCustomerSessionStore =
                         loading: false,
                         error: null,
                     });
+                    setCustomerSessionToken(null);
                 },
             }),
             {
                 name: "dresto-customer-session",
                 storage: createJSONStorage(() => sessionStorage),
+                onRehydrateStorage: () => (state) => {
+                    setCustomerSessionToken(state?.sessionToken ?? null);
+                },
 
                 partialize: (state) => ({
                     sessionToken: state.sessionToken,
