@@ -17,6 +17,8 @@ import {
   CheckCircle2,
   Clock,
   ChevronDown,
+  MessageSquareWarning,
+  Star,
 } from "lucide-react";
 
 import { useCustomerSessionStore } from "../store/customerSessionStore";
@@ -26,6 +28,7 @@ import {
 } from "../service/CustomerService";
 import { createAssistanceRequest } from "../service/assistanceService";
 import type { AssistanceRequestType } from "../types/assistance.types";
+import FeedbackModal from "./FeedbackModal";
 
 type FoodFilter = "all" | "veg" | "non-veg";
 type SortOrder = "default" | "low" | "high";
@@ -44,37 +47,37 @@ const assistanceOptions: {
   description: string;
   icon: typeof Droplets;
 }[] = [
-  {
-    value: "water",
-    label: "Water",
-    description: "Request drinking water",
-    icon: Droplets,
-  },
-  {
-    value: "bill",
-    label: "Bill",
-    description: "Request your bill",
-    icon: Receipt,
-  },
-  {
-    value: "condiments",
-    label: "Condiments",
-    description: "Sauces, tissues, or extras",
-    icon: MoreHorizontal,
-  },
-  {
-    value: "assistance",
-    label: "Assistance",
-    description: "Need help from our staff",
-    icon: HandHelping,
-  },
-  {
-    value: "other",
-    label: "Other",
-    description: "Make another request",
-    icon: MoreHorizontal,
-  },
-];
+    {
+      value: "water",
+      label: "Water",
+      description: "Request drinking water",
+      icon: Droplets,
+    },
+    {
+      value: "bill",
+      label: "Bill",
+      description: "Request your bill",
+      icon: Receipt,
+    },
+    {
+      value: "condiments",
+      label: "Condiments",
+      description: "Sauces, tissues, or extras",
+      icon: MoreHorizontal,
+    },
+    {
+      value: "assistance",
+      label: "Assistance",
+      description: "Need help from our staff",
+      icon: HandHelping,
+    },
+    {
+      value: "other",
+      label: "Other",
+      description: "Make another request",
+      icon: MoreHorizontal,
+    },
+  ];
 
 // Resolve relative image paths against the backend server.
 const getImageUrl = (imageUrl?: string | null): string | null => {
@@ -156,6 +159,10 @@ function MenuItemImage({
 
 const UserMenuView = () => {
   const { token } = useParams<{ token: string }>();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+
+  const [feedbackType, setFeedbackType] =
+    useState<"review" | "complaint" | null>(null);
 
   const {
     validateQR,
@@ -331,9 +338,11 @@ const UserMenuView = () => {
     <div className="min-h-screen bg-black pb-28 text-white">
 
       {/* Restaurant header */}
+      {/* Restaurant header */}
       <header className="border-b border-zinc-800 bg-zinc-950">
-        <div className="mx-auto max-w-6xl px-4 py-5">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-5">
+
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-zinc-800">
               <UtensilsCrossed className="h-6 w-6 text-zinc-400" />
             </div>
@@ -348,6 +357,54 @@ const UserMenuView = () => {
               </p>
             </div>
           </div>
+
+          {/* Feedback dropdown */}
+          <div className="relative shrink-0">
+
+            <button
+              type="button"
+              onClick={() => setFeedbackOpen((prev) => !prev)}
+              className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm font-medium text-white transition hover:border-orange-500 hover:bg-zinc-800 sm:px-4"
+            >
+              <MessageSquareWarning className="h-4 w-4 text-orange-400" />
+              <span>Feedback</span>
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${feedbackOpen ? "rotate-180" : ""
+                  }`}
+              />
+            </button>
+
+            {feedbackOpen && (
+              <div className="absolute right-0 top-full z-40 mt-2 w-56 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-1.5 shadow-2xl">
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFeedbackOpen(false);
+                    setFeedbackType("review");
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm text-zinc-300 transition hover:bg-zinc-900 hover:text-white"
+                >
+                  <Star className="h-5 w-5 text-amber-400" />
+                  <span>Write a Review</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFeedbackOpen(false);
+                    setFeedbackType("complaint");
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm text-zinc-300 transition hover:bg-zinc-900 hover:text-white"
+                >
+                  <MessageSquareWarning className="h-5 w-5 text-orange-400" />
+                  <span>Submit a Complaint</span>
+                </button>
+
+              </div>
+            )}
+          </div>
+
         </div>
       </header>
 
@@ -393,11 +450,10 @@ const UserMenuView = () => {
               key={value}
               type="button"
               onClick={() => setFoodFilter(value)}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition ${
-                foodFilter === value
+              className={`rounded-full px-4 py-2 text-sm font-medium transition ${foodFilter === value
                   ? "bg-white text-black"
                   : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white"
-              }`}
+                }`}
             >
               {label}
             </button>
@@ -483,11 +539,10 @@ const UserMenuView = () => {
                           <div className="min-w-0">
                             <div className="flex items-start gap-1.5">
                               <span
-                                className={`mt-1 h-2 w-2 shrink-0 rounded-sm border ${
-                                  isVeg
+                                className={`mt-1 h-2 w-2 shrink-0 rounded-sm border ${isVeg
                                     ? "border-green-500 bg-green-500"
                                     : "border-red-500 bg-red-500"
-                                }`}
+                                  }`}
                               />
 
                               <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-white sm:text-base">
@@ -549,7 +604,7 @@ const UserMenuView = () => {
       {/* Request Service bottom sheet */}
       {showRequestSheet && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-         <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden rounded-t-3xl border border-zinc-800 bg-zinc-950 p-5 sm:rounded-2xl">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden rounded-t-3xl border border-zinc-800 bg-zinc-950 p-5 sm:rounded-2xl">
 
             <div className="mb-6 flex items-center justify-between">
               <div>
@@ -613,18 +668,16 @@ const UserMenuView = () => {
                           setRequestType(option.value);
                           setRequestError("");
                         }}
-                        className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition ${
-                          selected
+                        className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition ${selected
                             ? "border-white bg-white/10"
                             : "border-zinc-800 bg-black hover:border-zinc-600"
-                        }`}
+                          }`}
                       >
                         <div
-                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                            selected
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${selected
                               ? "bg-white text-black"
                               : "bg-zinc-900 text-zinc-400"
-                          }`}
+                            }`}
                         >
                           <Icon className="h-5 w-5" />
                         </div>
@@ -640,11 +693,10 @@ const UserMenuView = () => {
                         </div>
 
                         <span
-                          className={`h-4 w-4 shrink-0 rounded-full border ${
-                            selected
+                          className={`h-4 w-4 shrink-0 rounded-full border ${selected
                               ? "border-white bg-white ring-2 ring-white ring-offset-2 ring-offset-zinc-950"
                               : "border-zinc-600"
-                          }`}
+                            }`}
                         />
                       </button>
                     );
@@ -712,6 +764,14 @@ const UserMenuView = () => {
             )}
           </div>
         </div>
+      )}
+
+      {/* Customer Feedback Modal */}
+      {feedbackType && (
+        <FeedbackModal
+          type={feedbackType}
+          onClose={() => setFeedbackType(null)}
+        />
       )}
     </div>
   );
