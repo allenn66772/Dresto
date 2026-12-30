@@ -2,10 +2,44 @@ import { useEffect, useState } from "react";
 import { Check, LoaderCircle } from "lucide-react";
 import { usePlanStore } from "../store/planStore";
 import { useSubscriptionStore } from "../store/subscriptionStore";
+import type { RazorpayResponse } from "../types/razorpay.types";
 
 const focusRing =
     "focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+const loadRazorpayScript = (): Promise<boolean> => {
+    return new Promise((resolve) => {
+        if (window.Razorpay) {
+            resolve(true);
+            return;
+        }
 
+        const existingScript = document.querySelector(
+            'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+        );
+
+        if (existingScript) {
+            existingScript.addEventListener("load", () => resolve(true), {
+                once: true,
+            });
+
+            existingScript.addEventListener("error", () => resolve(false), {
+                once: true,
+            });
+
+            return;
+        }
+
+        const script = document.createElement("script");
+
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.async = true;
+
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+
+        document.body.appendChild(script);
+    });
+};
 function Selectplan() {
     const {
         plans,
@@ -23,18 +57,73 @@ function Selectplan() {
     // Remember which card was tapped so only that button shows "Processing..."
     const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
 
-    const handleSelectPlan = async (planId: string) => {
-        setSelectedPlanId(planId);
-        try {
-            const response = await subscribe(planId);
+   
+const handleSelectPlan = async (planId: string) => {
+    setSelectedPlanId(planId);
 
-            if (response.success && response.checkout_url) {
-                window.location.assign(response.checkout_url);
-            }
-        } catch (error) {
-            console.error("Subscription failed:", error);
+    try {
+        // Load Razorpay Checkout SDK
+        const sdkLoaded = await loadRazorpayScript();
+
+        if (!sdkLoaded || !window.Razorpay) {
+            throw new Error("Unable to load Razorpay Checkout SDK");
         }
-    };
+
+        const key = import.meta.env.VITE_RAZORPAY_KEY_ID;
+
+        if (!key) {
+            throw new Error("Razorpay Key ID is missing");
+        }
+
+        // Create subscription in backend
+        const response = await subscribe(planId);
+
+        const razorpaySubscriptionId =
+            response.subscription?.razorpay_subscription_id;
+
+        if (!response.success || !razorpaySubscriptionId) {
+            throw new Error("Razorpay Subscription ID missing");
+        }
+
+        // Initialize Razorpay Checkout
+      const options = {
+    key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+    subscription_id: response.subscription.razorpay_subscription_id,
+
+    name: "Dresto",
+    description: "Subscription authentication",
+
+    handler: (paymentResponse: RazorpayResponse) => {
+        console.log("Authentication successful:", paymentResponse);
+    },
+
+    modal: {
+        ondismiss: () => {
+            console.log("Checkout dismissed");
+        }
+    }
+};
+
+const razorpay = new window.Razorpay(options);
+
+razorpay.on("payment.failed", (response: any) => {
+    console.error("Razorpay payment failure:", response.error);
+});
+
+razorpay.open();
+
+        
+
+    } catch (error: any) {
+        console.error(
+            "Subscription failed:",
+            error.response?.data || error.message || error
+        );
+    } finally {
+        setSelectedPlanId(null);
+    }
+};
+
 
     useEffect(() => {
         fetchPlans();

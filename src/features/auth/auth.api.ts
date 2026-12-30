@@ -17,6 +17,8 @@ import type {
     ForgotPasswordPayload,
     PasswordRecoveryResponse,
     ResetPasswordPayload,
+    GoogleOwnerAuthPayload,
+    GoogleOwnerAuthResponse,
 } from "./auth.types";
 
 export const authApi = {
@@ -50,9 +52,9 @@ export const authApi = {
 
         return response.data;
     },
-    verifyOwnerOTP:async(payload:VerifyOwnerOTPPayload)=>{
-        const response=await API.post<VerifyOwnerOTPResponse>(
-            "/verify/otp",payload
+    verifyOwnerOTP: async (payload: VerifyOwnerOTPPayload) => {
+        const response = await API.post<VerifyOwnerOTPResponse>(
+            "/verify/otp", payload
         )
         return response.data
     },
@@ -65,12 +67,22 @@ export const authApi = {
 
         return response.data;
     },
-    ownerForgotPasswordAPI:async(payload:ForgotPasswordPayload):Promise<PasswordRecoveryResponse>=>{
-        const response=await API.post("/forgot/password",payload)
+    googleOwnerAuth: async (
+        payload: GoogleOwnerAuthPayload
+    ): Promise<GoogleOwnerAuthResponse> => {
+        const response = await API.post<GoogleOwnerAuthResponse>(
+            "/google-auth",
+            payload
+        );
+
+        return response.data;
+    },
+    ownerForgotPasswordAPI: async (payload: ForgotPasswordPayload): Promise<PasswordRecoveryResponse> => {
+        const response = await API.post("/forgot/password", payload)
         return response.data
     },
-    ownerResetPassowrdAPI:async(token:string,payload:ResetPasswordPayload):Promise<PasswordRecoveryResponse>=>{
-        const response=await API.post(`/reset/password/${token}`,payload)
+    ownerResetPassowrdAPI: async (token: string, payload: ResetPasswordPayload): Promise<PasswordRecoveryResponse> => {
+        const response = await API.post(`/reset/password/${token}`, payload)
         return response.data
     },
 

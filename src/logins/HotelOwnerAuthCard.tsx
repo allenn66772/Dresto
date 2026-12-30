@@ -16,6 +16,8 @@ import {
     ShieldCheck,
     User,
 } from "lucide-react";
+import { GoogleLogin } from "@react-oauth/google";
+import type { CredentialResponse } from "@react-oauth/google";
 import axios from "axios";
 
 import { useAuthStore } from "../features/auth/auth.store";
@@ -45,9 +47,8 @@ const HotelOwnerAuthCard = () => {
 
     const ownerRegister = useAuthStore((state) => state.ownerRegister);
     const ownerLogin = useAuthStore((state) => state.ownerLogin);
-    const verifyOwnerOTP = useAuthStore(
-        (state) => state.verifyOwnerOTP
-    );
+    const verifyOwnerOTP = useAuthStore((state) => state.verifyOwnerOTP);
+    const googleOwnerAuth = useAuthStore((state) => state.googleOwnerAuth);
 
     const fetchRestaurants = useRestaurantStore(
         (state) => state.fetchRestaurants
@@ -64,8 +65,7 @@ const HotelOwnerAuthCard = () => {
     const [success, setSuccess] = useState("");
 
     const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] =
-        useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     useEffect(() => {
         const state = location.state as
@@ -74,6 +74,18 @@ const HotelOwnerAuthCard = () => {
 
         setSuccess(state?.registrationMessage ?? "");
     }, [location.state]);
+
+    const getErrorMessage = (err: unknown, fallback: string) => {
+        if (axios.isAxiosError(err)) {
+            return err.response?.data?.message || fallback;
+        }
+
+        if (err instanceof Error) {
+            return err.message;
+        }
+
+        return fallback;
+    };
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
         const { name, value } = event.target;
@@ -86,7 +98,7 @@ const HotelOwnerAuthCard = () => {
         setError("");
     };
 
-    // OWNER REGISTRATION
+    // EMAIL/PASSWORD REGISTRATION
     const handleRegister = async (
         event: FormEvent<HTMLFormElement>
     ) => {
@@ -125,22 +137,15 @@ const HotelOwnerAuthCard = () => {
 
             setSuccess("Verification code sent to your email.");
         } catch (err: unknown) {
-            if (axios.isAxiosError(err)) {
-                setError(
-                    err.response?.data?.message ||
-                    "Unable to register. Please try again."
-                );
-            } else if (err instanceof Error) {
-                setError(err.message);
-            } else {
-                setError("Something went wrong. Please try again.");
-            }
+            setError(
+                getErrorMessage(err, "Unable to register. Please try again.")
+            );
         } finally {
             setLoading(false);
         }
     };
 
-    // OTP VERIFICATION
+    // EMAIL OTP VERIFICATION
     const handleVerifyOTP = async (
         event: FormEvent<HTMLFormElement>
     ) => {
@@ -174,16 +179,7 @@ const HotelOwnerAuthCard = () => {
                 },
             });
         } catch (err: unknown) {
-            if (axios.isAxiosError(err)) {
-                setError(
-                    err.response?.data?.message ||
-                    "OTP verification failed."
-                );
-            } else if (err instanceof Error) {
-                setError(err.message);
-            } else {
-                setError("Something went wrong. Please try again.");
-            }
+            setError(getErrorMessage(err, "OTP verification failed."));
         } finally {
             setLoading(false);
         }
@@ -196,7 +192,7 @@ const HotelOwnerAuthCard = () => {
         setSuccess("");
     };
 
-    // OWNER LOGIN
+    // EMAIL/PASSWORD LOGIN
     const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
@@ -215,20 +211,54 @@ const HotelOwnerAuthCard = () => {
 
             navigate("/overview", { replace: true });
         } catch (err: unknown) {
-            if (axios.isAxiosError(err)) {
-                setError(
-                    err.response?.data?.message ||
-                    "Unable to sign in. Please try again."
-                );
-            } else if (err instanceof Error) {
-                setError(err.message);
-            } else {
-                setError("Something went wrong. Please try again.");
-            }
+            setError(
+                getErrorMessage(err, "Unable to sign in. Please try again.")
+            );
         } finally {
             setLoading(false);
         }
     };
+
+    // GOOGLE LOGIN / REGISTRATION
+    
+const handleGoogleSuccess = async (
+    credentialResponse: CredentialResponse
+) => {
+    if (!credentialResponse.credential) {
+        setError("Google authentication failed. Please try again.");
+        return;
+    }
+
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+        const response = await googleOwnerAuth({
+            credential: credentialResponse.credential,
+        });
+
+        if (!response.token || !response.owner) {
+            throw new Error(
+                response.message || "Google authentication failed."
+            );
+        }
+
+        await fetchRestaurants();
+
+        navigate("/overview", { replace: true });
+    } catch (err: unknown) {
+        setError(
+            getErrorMessage(
+                err,
+                "Google sign-in failed. Please try again."
+            )
+        );
+    } finally {
+        setLoading(false);
+    }
+};
+
 
     const handleAuthSwitch = () => {
         setError("");
@@ -239,9 +269,7 @@ const HotelOwnerAuthCard = () => {
         setShowPassword(false);
         setShowConfirmPassword(false);
 
-        navigate(
-            isRegister ? "/owner/login" : "/owner/register"
-        );
+        navigate(isRegister ? "/owner/login" : "/owner/register");
     };
 
     const inputClass =
@@ -256,13 +284,18 @@ const HotelOwnerAuthCard = () => {
     const buttonClass =
         "flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50";
 
+    const screenKey = otpStep
+        ? "otp"
+        : isRegister
+            ? "register"
+            : "login";
+
     return (
         <div className="flex min-h-dvh w-full items-center justify-center overflow-hidden bg-black px-3 py-3 text-white sm:px-6 sm:py-4">
 
-            {/* MAIN CARD */}
             <div className="relative flex h-[calc(100dvh-24px)] max-h-[720px] min-h-0 w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white/15 bg-black shadow-2xl shadow-white/[0.03] md:rounded-[2.5rem]">
 
-                {/* BRAND PANEL - DESKTOP ONLY */}
+                {/* BRAND PANEL */}
                 <motion.div
                     initial={false}
                     animate={{
@@ -285,13 +318,7 @@ const HotelOwnerAuthCard = () => {
                     <div className="relative z-10 my-auto py-6">
                         <AnimatePresence mode="wait">
                             <motion.div
-                                key={
-                                    otpStep
-                                        ? "otp-brand"
-                                        : isRegister
-                                            ? "register-brand"
-                                            : "login-brand"
-                                }
+                                key={screenKey}
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -20 }}
@@ -337,9 +364,7 @@ const HotelOwnerAuthCard = () => {
                     </div>
 
                     <div className="relative z-10 flex items-center justify-between border-t border-black/10 pt-5 text-xs text-neutral-500">
-                        <span>
-                            © {new Date().getFullYear()} Dresto
-                        </span>
+                        <span>© {new Date().getFullYear()} Dresto</span>
 
                         <span className="flex items-center gap-2">
                             <ShieldCheck className="h-4 w-4" />
@@ -383,18 +408,18 @@ const HotelOwnerAuthCard = () => {
                         )}
                     </div>
 
-                    {/* SCROLLABLE FORM AREA */}
-                    <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto overscroll-contain py-4">
+                    {/* SCROLLABLE CONTENT */}
+                    <div
+                        className="hide-scrollbar flex min-h-0 flex-1 items-center justify-center overflow-y-auto overscroll-contain py-4"
+                        style={{
+                            scrollbarWidth: "none",
+                            msOverflowStyle: "none",
+                        }}
+                    >
                         <div className="w-full max-w-md">
                             <AnimatePresence mode="wait">
                                 <motion.div
-                                    key={
-                                        otpStep
-                                            ? "otp"
-                                            : isRegister
-                                                ? "register"
-                                                : "login"
-                                    }
+                                    key={screenKey}
                                     initial={{ opacity: 0, x: 20 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     exit={{ opacity: 0, x: -20 }}
@@ -478,15 +503,10 @@ const HotelOwnerAuthCard = () => {
 
                                                 <button
                                                     type="submit"
-                                                    disabled={
-                                                        loading ||
-                                                        otp.length !== 6
-                                                    }
+                                                    disabled={loading || otp.length !== 6}
                                                     className={buttonClass}
                                                 >
-                                                    {loading
-                                                        ? "Verifying..."
-                                                        : "Verify email"}
+                                                    {loading ? "Verifying..." : "Verify email"}
 
                                                     {!loading && (
                                                         <CheckCircle2 className="h-4 w-4" />
@@ -503,15 +523,11 @@ const HotelOwnerAuthCard = () => {
                                             {/* FORM HEADING */}
                                             <div className="mb-5">
                                                 <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-neutral-500">
-                                                    {isRegister
-                                                        ? "Get started"
-                                                        : "Welcome back"}
+                                                    {isRegister ? "Get started" : "Welcome back"}
                                                 </p>
 
                                                 <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                                                    {isRegister
-                                                        ? "Create account"
-                                                        : "Sign in"}
+                                                    {isRegister ? "Create account" : "Sign in"}
                                                 </h2>
 
                                                 <p className="mt-2 text-xs text-neutral-400">
@@ -540,14 +556,10 @@ const HotelOwnerAuthCard = () => {
                                             )}
 
                                             <form
-                                                onSubmit={
-                                                    isRegister
-                                                        ? handleRegister
-                                                        : handleLogin
-                                                }
+                                                onSubmit={isRegister ? handleRegister : handleLogin}
                                                 className="space-y-3.5"
                                             >
-                                                {/* OWNER AND BUSINESS NAME */}
+                                                {/* OWNER DETAILS */}
                                                 {isRegister && (
                                                     <>
                                                         <div className="grid grid-cols-2 gap-3">
@@ -606,7 +618,6 @@ const HotelOwnerAuthCard = () => {
                                                             </div>
                                                         </div>
 
-                                                        {/* PHONE */}
                                                         <div>
                                                             <label
                                                                 htmlFor="phone"
@@ -662,7 +673,7 @@ const HotelOwnerAuthCard = () => {
                                                     </div>
                                                 </div>
 
-                                                {/* PASSWORDS */}
+                                                {/* PASSWORD */}
                                                 <div
                                                     className={
                                                         isRegister
@@ -684,11 +695,7 @@ const HotelOwnerAuthCard = () => {
                                                             <input
                                                                 id="password"
                                                                 name="password"
-                                                                type={
-                                                                    showPassword
-                                                                        ? "text"
-                                                                        : "password"
-                                                                }
+                                                                type={showPassword ? "text" : "password"}
                                                                 required
                                                                 minLength={8}
                                                                 maxLength={72}
@@ -706,9 +713,7 @@ const HotelOwnerAuthCard = () => {
                                                             <button
                                                                 type="button"
                                                                 onClick={() =>
-                                                                    setShowPassword(
-                                                                        (previous) => !previous
-                                                                    )
+                                                                    setShowPassword((previous) => !previous)
                                                                 }
                                                                 aria-label={
                                                                     showPassword
@@ -779,7 +784,7 @@ const HotelOwnerAuthCard = () => {
                                                             </div>
                                                         </div>
                                                     )}
-                                                    {/* FORGOT PASSWORD - LOGIN ONLY */}
+
                                                     {!isRegister && (
                                                         <div className="flex justify-end">
                                                             <Link
@@ -796,20 +801,18 @@ const HotelOwnerAuthCard = () => {
                                                 {isRegister &&
                                                     formData.confirm_password.length > 0 && (
                                                         <p
-                                                            className={`text-xs ${formData.password ===
-                                                                    formData.confirm_password
+                                                            className={`text-xs ${
+                                                                formData.password === formData.confirm_password
                                                                     ? "text-neutral-300"
                                                                     : "text-red-400"
-                                                                }`}
+                                                            }`}
                                                         >
-                                                            {formData.password ===
-                                                                formData.confirm_password
+                                                            {formData.password === formData.confirm_password
                                                                 ? "Passwords match."
                                                                 : "Passwords do not match."}
                                                         </p>
                                                     )}
 
-                                                {/* SUBMIT */}
                                                 <button
                                                     type="submit"
                                                     disabled={loading}
@@ -826,6 +829,39 @@ const HotelOwnerAuthCard = () => {
                                                     )}
                                                 </button>
                                             </form>
+
+                                            {/* GOOGLE LOGIN */}
+                                            <div className="my-5 flex items-center gap-3">
+                                                <div className="h-px flex-1 bg-white/10" />
+
+                                                <span className="text-[10px] font-semibold uppercase tracking-widest text-neutral-500">
+                                                    Or continue with
+                                                </span>
+
+                                                <div className="h-px flex-1 bg-white/10" />
+                                            </div>
+
+                                            <div className="flex justify-center">
+                                                <GoogleLogin
+                                                    onSuccess={handleGoogleSuccess}
+                                                    onError={() => {
+                                                        setError(
+                                                            "Google sign-in failed. Please try again."
+                                                        );
+                                                    }}
+                                                    theme="filled_black"
+                                                    shape="pill"
+                                                    size="large"
+                                                    text="continue_with"
+                                                    width="300"
+                                                />
+                                            </div>
+
+                                            {loading && (
+                                                <p className="mt-3 text-center text-xs text-neutral-500">
+                                                    Please wait...
+                                                </p>
+                                            )}
                                         </>
                                     )}
                                 </motion.div>
@@ -835,9 +871,7 @@ const HotelOwnerAuthCard = () => {
 
                     {/* FOOTER */}
                     <div className="flex shrink-0 items-center justify-between border-t border-white/10 pt-4 text-xs text-neutral-500">
-                        <span>
-                            © {new Date().getFullYear()} Dresto
-                        </span>
+                        <span>© {new Date().getFullYear()} Dresto</span>
 
                         <span className="flex items-center gap-1.5">
                             <ShieldCheck className="h-3.5 w-3.5" />
