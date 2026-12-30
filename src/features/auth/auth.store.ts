@@ -17,6 +17,8 @@ import type {
     ForgotPasswordPayload,
     PasswordRecoveryResponse,
     ResetPasswordPayload,
+    GoogleOwnerAuthResponse,
+    GoogleOwnerAuthPayload,
 } from "./auth.types";
 
 type AuthUser = Customer | HotelOwner | Admin;
@@ -41,6 +43,7 @@ interface AuthState {
     logout: () => void;
     clearError: () => void;
     setHydrated: (value: boolean) => void;
+    googleOwnerAuth: (payload: GoogleOwnerAuthPayload) => Promise<GoogleOwnerAuthResponse>;
 }
 
 const getErrorMessage = (error: unknown): string => {
@@ -191,6 +194,48 @@ export const useAuthStore = create<AuthState>()(
                     throw error;
                 }
             },
+            googleOwnerAuth: async (payload) => {
+    set({ status: "loading", error: null });
+
+    try {
+        const response = await authApi.googleOwnerAuth(payload);
+
+        // New Google user: business details still required
+        if (response.needs_registration) {
+            set({
+                status: "unauthenticated",
+                error: null,
+            });
+
+            return response;
+        }
+
+        if (!response.token || !response.owner) {
+            throw new Error("Invalid Google authentication response.");
+        }
+
+        setAccessToken(response.token);
+
+        set({
+            user: response.owner,
+            token: response.token,
+            authType: "owner",
+            status: "authenticated",
+            error: null,
+        });
+
+        return response;
+
+    } catch (error) {
+        set({
+            status: "unauthenticated",
+            error: getErrorMessage(error),
+        });
+
+        throw error;
+    }
+},
+            
             // FORGOT PASSWORD
             // FORGOT PASSWORD
             requestForgotPassword: async (payload) => {

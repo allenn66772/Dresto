@@ -123,3 +123,26 @@ export interface PasswordRecoveryResponse {
     success: boolean;
     message: string;
 }
+
+export interface GoogleOwnerAuthPayload {
+    credential: string;
+    phone?: string;
+    business_name?: string;
+    location?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+}
+
+export interface GoogleOwnerAuthResponse {
+    success: boolean;
+    message: string;
+    token?: string;
+    owner?: HotelOwner;
+    isNewUser?: boolean;
+    needs_registration?: boolean;
+    googleUser?: {
+        name: string;
+        email: string;
+    };
+}

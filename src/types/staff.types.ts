@@ -2,6 +2,7 @@ export interface Staff {
     id: string;
     branch_id: string;
     username: string;
+    role: "manager" | "waiter";
     status: "active" | "revoked";
     restaurant_name?: string;
     location?: string;
@@ -12,6 +13,7 @@ export interface Staff {
 export interface CreateStaffRequest {
     username: string;
     password: string;
+    role?: "manager" | "waiter";
 }
 
 export interface CreateStaffResponse {

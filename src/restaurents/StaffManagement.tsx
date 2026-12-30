@@ -7,10 +7,11 @@ import { useRestaurantStore } from "../store/restaurant.store";
 interface CreatedStaffCredentials {
     username: string;
     password: string;
+    role: "manager" | "waiter";
 }
 
 const orange =
-    "bg-green-700 hover:bg-white hover:text-black text-white ";
+    "bg-green-700 hover:bg-white hover:text-black text-white";
 
 const card =
     "rounded-3xl border border-white/10 bg-zinc-900 p-4 sm:p-6";
@@ -40,6 +41,8 @@ const StaffManagement = () => {
 
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const [role, setRole] = useState<"manager" | "waiter">("waiter");
+
     const [success, setSuccess] = useState("");
     const [formError, setFormError] = useState("");
 
@@ -50,6 +53,10 @@ const StaffManagement = () => {
         useState(false);
 
     const [copyMessage, setCopyMessage] = useState("");
+
+    const activeStaffCount = staff.filter(
+        (member) => member.status === "active"
+    ).length;
 
     const staffLoginUrl =
         `${window.location.origin}/staff/login`;
@@ -89,6 +96,7 @@ DRESTO - STAFF LOGIN DETAILS
 Restaurant: ${selectedRestaurant?.restaurant_name}
 Username: ${createdCredentials.username}
 Password: ${createdCredentials.password}
+Role: ${createdCredentials.role}
 Login URL: ${staffLoginUrl}
 
 Please keep these credentials secure.
@@ -110,8 +118,15 @@ Please keep these credentials secure.
         setCopyMessage("");
         setCreatedCredentials(null);
 
+        if (!branchId) {
+            setFormError("Please select a restaurant branch.");
+            return;
+        }
+
         if (!username.trim() || !password) {
-            setFormError("Username and password are required.");
+            setFormError(
+                "Username and password are required."
+            );
             return;
         }
 
@@ -126,16 +141,16 @@ Please keep these credentials secure.
             const newCredentials = {
                 username: username.trim(),
                 password,
+                role,
             };
 
             await addStaff(branchId, newCredentials);
 
-            // Password is available only from the creation form.
-            // The backend does not return the original password.
             setCreatedCredentials(newCredentials);
 
             setUsername("");
             setPassword("");
+            setRole("waiter");
             setShowCreatedPassword(false);
 
             setSuccess("Staff account created successfully.");
@@ -209,7 +224,7 @@ Please keep these credentials secure.
     }
 
     return (
-        <div className="min-h-screen bg-black text-white ">
+        <div className="min-h-screen bg-black text-white">
             <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-7">
 
                 {/* Header */}
@@ -238,6 +253,7 @@ Please keep these credentials secure.
                     >
                         <div className="grid gap-4 sm:grid-cols-2">
 
+                            {/* Username */}
                             <div>
                                 <label
                                     htmlFor="staff-username"
@@ -259,6 +275,7 @@ Please keep these credentials secure.
                                 />
                             </div>
 
+                            {/* Password */}
                             <div>
                                 <label
                                     htmlFor="staff-password"
@@ -279,6 +296,39 @@ Please keep these credentials secure.
                                     required
                                     minLength={8}
                                 />
+                            </div>
+
+                            {/* Role */}
+                            <div>
+                                <label
+                                    htmlFor="staff-role"
+                                    className="text-sm text-neutral-300"
+                                >
+                                    Staff Role
+                                </label>
+
+                                <select
+                                    id="staff-role"
+                                    value={role}
+                                    onChange={(e) =>
+                                        setRole(
+                                            e.target.value as "manager" | "waiter"
+                                        )
+                                    }
+                                    className={inputClass}
+                                >
+                                    <option value="waiter">
+                                        Waiter
+                                    </option>
+
+                                    <option value="manager">
+                                        Manager
+                                    </option>
+                                </select>
+
+                                <p className="mt-1 text-xs text-neutral-500">
+                                    Managers can manage staff within their assigned branch.
+                                </p>
                             </div>
                         </div>
 
@@ -353,7 +403,11 @@ Please keep these credentials secure.
                                 <div className="mt-1 flex items-center gap-2">
                                     <input
                                         readOnly
-                                        type={showCreatedPassword ? "text" : "password"}
+                                        type={
+                                            showCreatedPassword
+                                                ? "text"
+                                                : "password"
+                                        }
                                         value={createdCredentials.password}
                                         className={inputClass}
                                     />
@@ -367,7 +421,9 @@ Please keep these credentials secure.
                                         }
                                         className="rounded-xl border border-white/10 bg-white/10 px-3 py-3 text-xs font-semibold hover:bg-white/15"
                                     >
-                                        {showCreatedPassword ? "Hide" : "Show"}
+                                        {showCreatedPassword
+                                            ? "Hide"
+                                            : "Show"}
                                     </button>
 
                                     <button
@@ -383,6 +439,17 @@ Please keep these credentials secure.
                                         Copy
                                     </button>
                                 </div>
+                            </div>
+
+                            {/* Role */}
+                            <div>
+                                <label className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                                    Assigned Role
+                                </label>
+
+                                <p className="mt-1 text-sm font-semibold capitalize text-white">
+                                    {createdCredentials.role}
+                                </p>
                             </div>
 
                             {/* Login URL */}
@@ -461,14 +528,20 @@ Please keep these credentials secure.
 
                 {/* Staff List */}
                 <section className={card}>
-                    <div className="mb-4 flex items-center justify-between">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <h2 className="text-lg font-semibold">
                             Staff Accounts
                         </h2>
 
-                        <span className="rounded-full bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-400">
-                            {staff.length} Accounts
-                        </span>
+                        <div className="flex flex-wrap gap-2">
+                            <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-400">
+                                {activeStaffCount} Active
+                            </span>
+
+                            <span className="rounded-full bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-400">
+                                {staff.length} Total
+                            </span>
+                        </div>
                     </div>
 
                     {loading && staff.length === 0 ? (
@@ -507,6 +580,10 @@ Please keep these credentials secure.
                                                     }`}
                                                 >
                                                     {member.status}
+                                                </span>
+
+                                                <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold capitalize text-blue-400">
+                                                    {member.role}
                                                 </span>
                                             </div>
 
