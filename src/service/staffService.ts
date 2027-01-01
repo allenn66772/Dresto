@@ -8,7 +8,10 @@ export const addStaff = async (branchId: string, data: CreateStaffRequest) => {
 
 export const getStaff = async (branchId: string) => {
     const response = await API.get(`/branches/${branchId}/staff`)
+    console.log(response.data);
     return response.data
+    
+    
 }
 
 export const updateStaffstatus=async(branchId:string,staffId:string,status:"active" | "revoked")=>{

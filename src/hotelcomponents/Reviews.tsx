@@ -20,11 +20,10 @@ function Stars({ rating }: { rating: number }) {
             {Array.from({ length: 5 }).map((_, index) => (
                 <Star
                     key={index}
-                    className={`size-3.5 ${
-                        index < rating
+                    className={`size-3.5 ${index < rating
                             ? "fill-amber-400 text-amber-400"
                             : "fill-zinc-800 text-zinc-700"
-                    }`}
+                        }`}
                 />
             ))}
         </div>
@@ -86,9 +85,9 @@ export default function Reviews() {
             activeFilter === "All"
                 ? [...reviews]
                 : reviews.filter(
-                      (review) =>
-                          review.rating === Number(activeFilter)
-                  );
+                    (review) =>
+                        review.rating === Number(activeFilter)
+                );
 
         if (sortBy === "Highest rated") {
             result.sort((a, b) => b.rating - a.rating);
@@ -117,14 +116,11 @@ export default function Reviews() {
     // No restaurant selected
     if (!restaurantId) {
         return (
-            <div className="flex min-h-[60vh] items-center justify-center bg-zinc-950 px-4 text-center">
-                <div>
-                    <MessageSquare className="mx-auto size-9 text-zinc-600" />
-
-                    <p className="mt-3 text-sm text-zinc-400">
-                        Please select a restaurant branch.
-                    </p>
-                </div>
+           <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-black text-white">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="text-sm text-zinc-400">
+                    Connecting to your branch...
+                </p>
             </div>
         );
     }
@@ -132,14 +128,11 @@ export default function Reviews() {
     // Initial loading state
     if (loading && !summary) {
         return (
-            <div className="flex min-h-[60vh] items-center justify-center bg-zinc-950">
-                <div className="text-center">
-                    <Loader2 className="mx-auto size-8 animate-spin text-amber-400" />
-
-                    <p className="mt-3 text-sm text-zinc-400">
-                        Loading customer reviews...
-                    </p>
-                </div>
+            <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-black text-white">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="text-sm text-zinc-400">
+                    getting your customer reviews...
+                </p>
             </div>
         );
     }
@@ -371,11 +364,10 @@ export default function Reviews() {
                                 <button
                                     key={filter}
                                     onClick={() => setActiveFilter(filter)}
-                                    className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
-                                        activeFilter === filter
+                                    className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${activeFilter === filter
                                             ? "border-amber-400 bg-amber-400 text-black"
                                             : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-600 hover:text-white"
-                                    }`}
+                                        }`}
                                 >
                                     {filter === "All"
                                         ? "All reviews"
@@ -397,8 +389,8 @@ export default function Reviews() {
                                     customerName === "Anonymous Customer"
                                         ? "A"
                                         : customerName
-                                              .charAt(0)
-                                              .toUpperCase();
+                                            .charAt(0)
+                                            .toUpperCase();
 
                                 return (
                                     <article
